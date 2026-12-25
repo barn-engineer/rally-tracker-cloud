@@ -10,6 +10,8 @@ connected or disconnected, for "online" and "last seen".
   POST /api/manage/request  {vehicle_id, port, method, path, query, body} -> {status, ctype, b64, data}
 
 The controller runs the request as if it came from its own screen (no admin PIN: the account owner owns the car).
+1.45.1: when the owner is also RallyDash's admin (two-factor on), the request says so ("admin": true), and the
+controller adds its AWS and video server addresses to its answers, for diagnostics. Nobody else is sent them.
 Only the car's owner can ask, only for a car registered to a controller, and only GET or POST to a path on it.
 """
 import json
@@ -71,6 +73,15 @@ def status(who, body):
             "controller": A.controller_of(vid)}
 
 
+def is_admin(who):
+    """RallyDash's admin, by the same test as the admin pages. Any doubt: no."""
+    try:
+        A.must_be_admin(who)
+        return True
+    except Exception:
+        return False
+
+
 def request(who, body):
     vid, v = _car(who, body)
     if not A.s(v, "registered"):
@@ -96,6 +107,8 @@ def request(who, body):
         raise A.Refused(413, "Too big to send to the controller")
     rid = uuid.uuid4().hex
     msg = {"id": rid, "ts": round(time.time(), 3), "port": port, "method": method, "path": path, "query": query}
+    if is_admin(who):           # from who is signed in, never from what the page sent
+        msg["admin"] = True
     if payload is not None:
         msg["body"] = payload
     iot().publish(topic="RALLY/CMD/%s" % vid, qos=1, payload=json.dumps(msg).encode())

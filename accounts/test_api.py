@@ -548,6 +548,13 @@ with mock_aws():
     topic, m = sent[-1]
     check(st == 200 and m["port"] == "trip" and m["method"] == "POST" and json.loads(m["body"])["stages"][0]["name"] == "SS1",
           "a POST to the trip meter, with its body (the stage list)")
+    # the server addresses are only for RallyDash's admin: the car is told by the service, whatever the page says (1.45.1)
+    call(alice, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/status", "admin": True})
+    check("admin" not in sent[-1][1], "a customer can't ask as the admin")
+    real, M.A.must_be_admin = M.A.must_be_admin, lambda w: None
+    call(alice, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/status"})
+    check(sent[-1][1].get("admin") is True, "the admin's own car is told it's the admin")
+    M.A.must_be_admin = real
     FakeIot.thing_as = "veh-other"
     st, j = call(alice, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/home"})
     check(st == 504, "an answer from another car isn't taken")

@@ -1,5 +1,15 @@
 # RallyDash Cloud: changelog
 
+## 1.45.1
+
+- **Manage controller says who is connected now**, not just how many devices have ever been paired: *2 connected now,
+  10 paired in all*, and when each was last used.
+- **AWS and video addresses are for the admin only** (with RallyDash Android 2.18.1). When the person managing a car is
+  its owner and also RallyDash's admin, with two-factor sign-in on, the service tells the controller so, and the
+  addresses are shown, marked *(admin)*. Customers aren't sent them. The admin still can't open a customer's controller.
+
+Deploy: `deploy.ps1 -Steps site,tracker,check`. Either side can go first; both are needed for the changes to show.
+
 ## 1.45.0
 
 **Camera recordings, kept online** (with RallyDash Android 2.18.0).

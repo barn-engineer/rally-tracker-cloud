@@ -116,7 +116,7 @@
         var apps = h.address ? h.address.replace(/\/$/, '') + '/apps' : null;
         var f = [['Car', h.vehicle || '\u2014'], ['Version', h.version], ['Set up', h.pin_set ? 'Yes' : 'Not yet'],
                  ['On the car\u2019s Wi-Fi', h.address || 'Not on a Wi-Fi network'], ['Apps for the tablets', apps || '\u2014'],
-                 ['Paired devices', h.paired == null ? '\u2014' : h.paired], ['Key', h.key || '\u2014']];
+                 ['Tablets and phones', h.paired == null ? '\u2014' : h.paired_here == null ? h.paired + ' paired' : h.paired_here + ' connected now, ' + h.paired + ' paired in all'], ['Key', h.key || '\u2014']];
         if (h.update) f.push(['Update waiting', 'RallyDash Controller ' + h.update + ': install it on the controller']);
         $('facts').innerHTML = f.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
         var ind = h.ind || {}, L = [['ECU', ind.ecu], ['GPS', ind.gps], ['Online', ind.aws], ['Wi-Fi', ind.wifi], ['Camera', ind.cam]];
@@ -298,7 +298,7 @@
         $('paired').innerHTML = list.length ? '' : '<div class="muted">None paired.</div>';
         list.forEach(function (d) {
             var row = document.createElement('div');
-            row.innerHTML = '<span>' + esc(d.name || d.id) + ' <span class="muted">' + esc(d.type || '') + '</span></span>';
+            row.innerHTML = '<span>' + esc(d.name || d.id) + ' <span class="muted">' + esc([d.type, d.here == null ? null : d.here ? 'connected now' : d.seen ? 'last used ' + new Date(d.seen).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) : null].filter(Boolean).join(' \u00b7 ')) + '</span></span>';
             var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Remove';
             b.onclick = async function () {
                 if (!confirm('Remove ' + (d.name || d.id) + '? It will need pairing again (with the admin PIN) to use this controller.')) return;
