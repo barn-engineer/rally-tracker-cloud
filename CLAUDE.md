@@ -14,7 +14,7 @@ Everything RallyDash runs in AWS, plus the Rally Tracker website.
   nothing if it's the wrong one. Keep that guard in anything new.
 - `accounts/`: the account API Lambda (`rallydash-accounts`): `api.py` (routes, Cognito post-confirmation, the
   router `handler`), `billing.py` (services and prices, simulated card payments, renewals, car files, APKs),
-  `manage.py` (managing a controller over AWS IoT), `video.py` (MediaMTX's auth hook), `contact.py` (the Contact us
+  `manage.py` (managing a controller over AWS IoT), `video.py` (MediaMTX's auth hook), `recordings.py` (camera recordings in S3, 1.45.0), `contact.py` (the Contact us
   form, 1.42.0). `accounts/site/` is the account site at **account.rally-tracker.co.uk**.
 - `registration/`: registering a controller (`POST /api/car/register`), creating its IoT thing `veh-<guid>`.
 - `track/track.py`: the tracker's data API (`/api/track/...`, public share links `/api/public/{token}/...`).
@@ -58,14 +58,14 @@ SupportEmail) and `lightsail-settings.ps1` (the server, `$SiteHost`, `$RedirectD
 
 Against a simulated AWS (moto): `pip install "moto[iot,dynamodb,cognitoidp,sns]" boto3`, then
 `python registration/test_lambda.py`, `python track/test_track.py`, and **from inside `accounts/`**
-`python test_api.py` (it imports `manage.py` and `contact.py` from its own folder). All pass at 1.44.0. Pages were
+`python test_api.py` (it imports `manage.py` and `contact.py` from its own folder). All pass at 1.45.0. Pages were
 checked in a headless browser with the API faked; a real sign-in can only be checked on the live site.
 
 ## Where this meets rallydash-android
 
 Change in step and note in both changelogs: registration (`REGISTRATION.md`), the car's identity (thing
 `veh-<guid>`, policy `rallydash-vehicle`, topic `RALLY/LOC/<thing>`), the tracking message, log upload (bucket
-`rallydash-logs-<account>`, role alias `rallydash-logs`), the layout library and backups, car files (`car.json`,
+`rallydash-logs-<account>`, role alias `rallydash-logs`), camera recordings (`POST /api/video/upload`, keys under `video/`), the layout library and backups, car files (`car.json`,
 services and video addresses), and the APK bucket and publishing (`publish-apks.ps1` in the Android repository).
 
 ## Open items at handover
@@ -77,8 +77,7 @@ services and video addresses), and the APK bucket and publishing (`publish-apks.
   5 days, then `.\tracker\lightsail\5-add-domains.ps1 rallytracker.co.uk`.
 - **support@rally-tracker.co.uk** has no mailbox yet. When it does: `deploy.ps1 -Settings` (SupportEmail), the
   site step, and confirm AWS's subscription email.
-- **Camera recordings to S3** (the next job; most of it is in the Android repository's `CLAUDE.md`): this side
-  needs a video prefix the cameras may write, retention, a list and download on the account site, and maybe
-  MediaMTX recording the live stream into S3.
+- **Camera recordings** (1.45.0): not deployed or tried with a real camera yet. Later: charging for storage (it's
+  counted for each car now), and perhaps MediaMTX recording the live stream (left out: a lower-quality copy).
 - Older backlog: managing a controller while it's offline (settings and stage list), removing the old public data URLs
   (`tracker/lightsail/6-remove-public-data-urls.ps1` exists: ask the owner whether it has been run), privacy levels, a time-to-live on tracking points.

@@ -118,6 +118,20 @@
   </div>
 </section>
 
+<!-- ============================================================ signed in: a car's recordings (1.45.0) -->
+<section data-page="recordings" hidden>
+  <div class="head"><h1 id="recTitle">Recordings</h1><a class="button" href="#cars">My cars</a></div>
+  <p class="small" id="recTotal"></p>
+  <div class="card" id="recPlayer" hidden>
+    <video id="recVideo" controls playsinline preload="metadata"></video>
+    <p class="small" id="recPlaying"></p>
+  </div>
+  <p class="msg" id="recMsg" role="status"></p>
+  <div id="recList"></div>
+  <p class="small">Your car's cameras send these when the camera phone is on the Wi-Fi you chose for uploads (RallyDash
+    Camera › Upload recordings). Only you can see them: they aren't on your public link.</p>
+</section>
+
 <!-- ============================================================ signed in: services -->
 <section data-page="services" hidden>
   <div class="banner warn" id="svcPending" hidden><b>Your account is waiting to be approved.</b> Services can be chosen once it has been checked.</div>

@@ -194,6 +194,22 @@ Invoke-AwsCli @("s3api", "put-public-access-block", "--bucket", $apkBucket, "--p
 $apkCors = @{ CORSRules = @(@{ AllowedOrigins = @("https://$Domain"); AllowedMethods = @("PUT"); AllowedHeaders = @("Content-Type"); MaxAgeSeconds = 600 }) }
 Invoke-AwsCli @("s3api", "put-bucket-cors", "--bucket", $apkBucket, "--cors-configuration", (JsonFile "apkcors.json" $apkCors)) | Out-Null
 
+# the cameras' recordings (1.45.0): after 90 days they move to Glacier Instant Retrieval, which costs less to keep and
+# still plays at once. Nothing is deleted. Setting a bucket's rules replaces them all, so any others there are kept;
+# and if they can't be read, for any reason but there being none, this stops rather than lose them.
+$logBucket = "rallydash-logs-$acct"
+$ruleId = "recordings-to-glacier"
+$text = Try-AwsCli @("s3api", "get-bucket-lifecycle-configuration", "--bucket", $logBucket)
+if (-not $text) {
+    $why = "$(Get-Content -Raw $errFile)"
+    if ($why -notmatch "NoSuchLifecycleConfiguration") { throw "Couldn't read the storage rules of ${logBucket}: $why" }
+}
+$others = @(if ($text) { ($text | ConvertFrom-Json).Rules | Where-Object { $_.ID -ne $ruleId } })
+$rule = @{ ID = $ruleId; Status = "Enabled"; Filter = @{ Prefix = "video/" }; Transitions = @(@{ Days = 90; StorageClass = "GLACIER_IR" }) }
+$rules = @{ Rules = @($others + $rule) }
+Invoke-AwsCli @("s3api", "put-bucket-lifecycle-configuration", "--bucket", $logBucket, "--lifecycle-configuration", (JsonFile "lifecycle.json" $rules)) | Out-Null
+Write-Host "Recordings move to Glacier Instant Retrieval after 90 days ($($others.Count) other storage rules kept)"
+
 Ensure-Index "RallyAccounts" "link_hash-index" "link_hash"
 Ensure-Index "RallyVehicles" "owner-index" "owner"
 Ensure-Index "RallyRegistrations" "owner-index" "owner"
@@ -253,9 +269,11 @@ $perms = @{
         @{ Effect = "Allow"; Action = "sns:Publish"; Resource = @($topicArn, $contactArn) },
         # each customer's storage on the admin page: file sizes only (list, never read)
         @{ Effect = "Allow"; Action = "s3:ListBucket"; Resource = "arn:aws:s3:::rallydash-logs-$acct"
-           Condition = @{ StringLike = @{ "s3:prefix" = @("rallydash/*", "backups/*", "cars/*") } } },
+           Condition = @{ StringLike = @{ "s3:prefix" = @("rallydash/*", "video/*", "backups/*", "cars/*") } } },
         # each car's name and services, for its controller
         @{ Effect = "Allow"; Action = @("s3:GetObject", "s3:PutObject"); Resource = "arn:aws:s3:::rallydash-logs-$acct/cars/*" },
+        # the cameras' recordings (1.45.0): short links to send one, play one or download one, and the owner's delete
+        @{ Effect = "Allow"; Action = @("s3:GetObject", "s3:PutObject", "s3:DeleteObject"); Resource = "arn:aws:s3:::rallydash-logs-$acct/video/*" },
         # the apps: uploads from the admin page, short download links for subscribers
         @{ Effect = "Allow"; Action = @("s3:GetObject", "s3:PutObject"); Resource = "arn:aws:s3:::$apkBucket/apks/*" }
     )
@@ -267,7 +285,7 @@ $zip = Join-Path $tmp "accounts.zip"
 Remove-Item -Force $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $PSScriptRoot "accounts\api.py"), (Join-Path $PSScriptRoot "accounts\billing.py"),
                       (Join-Path $PSScriptRoot "accounts\manage.py"), (Join-Path $PSScriptRoot "accounts\video.py"),
-                      (Join-Path $PSScriptRoot "accounts\contact.py") -DestinationPath $zip
+                      (Join-Path $PSScriptRoot "accounts\contact.py"), (Join-Path $PSScriptRoot "accounts\recordings.py") -DestinationPath $zip
 $fn = Try-AwsCli @("lambda", "get-function", "--function-name", $FunctionName)
 if (-not $fn) {
     Invoke-AwsCli @("lambda", "create-function", "--function-name", $FunctionName, "--runtime", "python3.12",
@@ -445,7 +463,7 @@ $signedIn = @("GET /api/me", "GET /api/cars", "GET /api/codes", "POST /api/cars/
               "GET /api/shop", "POST /api/cars/new", "POST /api/checkout", "POST /api/subscriptions/cancel", "POST /api/subscriptions/resume",
               "GET /api/payments", "POST /api/download", "GET /api/admin/prices", "POST /api/admin/prices", "GET /api/admin/apks",
               "POST /api/admin/apks/upload", "POST /api/admin/apks/done", "POST /api/admin/billing/fail", "POST /api/admin/billing/renew",
-              "POST /api/admin/billing/free", "GET /api/install-link", "POST /api/install-link")
+              "POST /api/admin/billing/free", "POST /api/recordings", "POST /api/recordings/link", "POST /api/recordings/delete", "GET /api/install-link", "POST /api/install-link")
 foreach ($rk in $signedIn) {
     if (-not ($routes | Where-Object { $_.RouteKey -eq $rk })) {
         Invoke-AwsCli @("apigatewayv2", "create-route", "--api-id", $apiId, "--route-key", $rk, "--target", "integrations/$accInt",
@@ -453,7 +471,7 @@ foreach ($rk in $signedIn) {
     }
 }
 # public routes, no sign-in: the old install links (now a page saying they are replaced) and each car's set-up page
-foreach ($rk in @("GET /api/install/{token}", "GET /api/setup/{code}", "GET /api/setup/{code}/app", "POST /api/video/auth", "POST /api/contact")) {
+foreach ($rk in @("GET /api/install/{token}", "GET /api/setup/{code}", "GET /api/setup/{code}/app", "POST /api/video/auth", "POST /api/video/upload", "POST /api/contact")) {
     # no sign-in: the old install links (which now say they're replaced), and each car's controller set-up page, whose
     # registration code in the address is checked by the function
     if (-not ($routes | Where-Object { $_.RouteKey -eq $rk })) {
@@ -581,7 +599,7 @@ if (-not $oacId) {
 }
 $hps = (Invoke-AwsCli @("cloudfront", "list-response-headers-policies", "--type", "custom") | ConvertFrom-Json).ResponseHeadersPolicyList.Items
 $hpId = ($hps | Where-Object { $_.ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name -eq "rallydash-account-headers" } | Select-Object -First 1).ResponseHeadersPolicy.Id
-$csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cognito-idp.$Region.amazonaws.com https://$AuthDomain https://$apkBucket.s3.$Region.amazonaws.com; " +
+$csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src https://rallydash-logs-$acct.s3.$Region.amazonaws.com; connect-src 'self' https://cognito-idp.$Region.amazonaws.com https://$AuthDomain https://$apkBucket.s3.$Region.amazonaws.com; " +
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
 $hp = @{
     Name = "rallydash-account-headers"; Comment = "RallyDash account site"

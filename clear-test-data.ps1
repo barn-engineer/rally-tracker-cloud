@@ -105,7 +105,7 @@ Write-Host "  files..."
 $s3count = @{}
 foreach ($v in $goneIds) {
     $n = 0
-    foreach ($pre in @("rallydash/$v/", "backups/$v/", "cars/$v/")) {
+    foreach ($pre in @("rallydash/$v/", "video/$v/", "backups/$v/", "cars/$v/")) {
         $r = Try-AwsCli @("s3api", "list-objects-v2", "--bucket", $bucket, "--prefix", $pre, "--query", 'length(Contents || `[]`)')
         if ($r -and $r.Trim() -match '^\d+$') { $n += [int]$r.Trim() }
     }
@@ -180,7 +180,7 @@ Write-Host "Controller identities removed: $($things.Count)"
 
 # ---------------------------------------------------------------- files
 foreach ($v in $goneIds) {
-    foreach ($pre in @("rallydash/$v/", "backups/$v/", "cars/$v/")) {
+    foreach ($pre in @("rallydash/$v/", "video/$v/", "backups/$v/", "cars/$v/")) {
         $null = Try-AwsCli @("s3", "rm", "s3://$bucket/$pre", "--recursive")
     }
 }

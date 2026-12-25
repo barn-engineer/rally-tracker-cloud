@@ -206,6 +206,8 @@ def publish_car(vid):
         try:
             import video
             doc["video"] = video.car_video(vid)
+            import recordings                       # 1.45.0: where its cameras send their recordings, and the key
+            doc["video"]["upload"] = recordings.car_upload(vid)
         except Exception as e:      # noqa: BLE001 - the rest of the file still goes
             print("car video address not added:", vid, repr(e))
     try:

@@ -40,8 +40,8 @@ TRACKER_URL = os.environ.get("TRACKER_URL", "https://rally-tracker.co.uk/")
 ADMIN_TOPIC = os.environ.get("ADMIN_TOPIC", "")
 SITE = os.environ.get("SITE_URL", "https://account.rally-tracker.co.uk")
 LOG_BUCKET = os.environ.get("LOG_BUCKET", "")
-# what each car keeps in the log bucket: its full logs, its settings backups, its name
-CAR_PREFIXES = (("logs", "rallydash/%s/"), ("backups", "backups/%s/"), ("name", "cars/%s/"))
+# what each car keeps in the log bucket: its full logs, its cameras' recordings, its settings backups, its name
+CAR_PREFIXES = (("logs", "rallydash/%s/"), ("video", "video/%s/"), ("backups", "backups/%s/"), ("name", "cars/%s/"))
 USAGE_MAX_OBJECTS = 200000
 
 ddb = boto3.client("dynamodb", region_name=REGION)
@@ -646,6 +646,9 @@ def handler(event, context):
     if route == "POST /api/video/auth":         # the video relay's question about a connection (its own key)
         import video
         return video.auth_hook(event)
+    if route == "POST /api/video/upload":       # 1.45.0: a camera with a recording to send (the car's own key)
+        import recordings
+        return recordings.upload_hook(event)
     if route in ("GET /api/setup/{code}", "GET /api/setup/{code}/app"):     # a car's controller set-up page: the code is checked
         try:
             return billing.setup_page(event) if route.endswith("{code}") else billing.setup_app(event)
@@ -689,3 +692,5 @@ import billing  # noqa: E402  (after everything above: billing uses it)
 ROUTES.update(billing.ROUTES)
 import manage  # noqa: E402  (managing controllers from the site, 1.29.0)
 ROUTES.update(manage.ROUTES)
+import recordings  # noqa: E402  (the cameras' recordings, 1.45.0)
+ROUTES.update(recordings.ROUTES)

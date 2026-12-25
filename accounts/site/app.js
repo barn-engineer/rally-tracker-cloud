@@ -71,7 +71,7 @@ async function route() {
   let page = asked || 'cars';
   // a page named in the address (a link from the Rally Tracker's menu, which is already signed in): sign in here
   // too and go straight there, rather than stopping at the welcome page. The sign-in page knows them already.
-  if (!SIGNED_IN && ['cars', 'services', 'downloads', 'basket', 'account', 'admin'].includes(asked)) {
+  if (!SIGNED_IN && ['cars', 'recordings', 'services', 'downloads', 'basket', 'account', 'admin'].includes(asked)) {
     RDAuth.signIn('/#' + asked + (opt ? '?' + opt : ''));
     return;
   }
@@ -79,7 +79,10 @@ async function route() {
   if (page === 'downloads') page = 'cars';
   if (!SIGNED_IN) page = 'welcome';
   else if (page === 'welcome') page = 'cars';
-  if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+  // a car's recordings keep the car in the address, so a refresh comes back to them
+  const at = '#' + page + (page === 'recordings' && opt ? '?' + opt : '');
+  if (location.hash !== at) history.replaceState(null, '', at);
+  if (page !== 'recordings') stopRecording();
   $$('[data-page]').forEach(el => { el.hidden = el.dataset.page !== page; });
   $('nav').hidden = true;              // shown once we know who's signed in (customer or the company admin)
   $$('.signed-in-only').forEach(x => { x.hidden = !SIGNED_IN; });
@@ -93,12 +96,13 @@ async function route() {
     $$('.customer-only').forEach(x => { x.hidden = ME.admin; });
     $('nav').hidden = false;
     if (ME.admin && page === 'cars') return go('admin');
-    if (ME.admin && (page === 'services' || page === 'basket')) return go('admin');
+    if (ME.admin && (page === 'services' || page === 'basket' || page === 'recordings')) return go('admin');
     basketBadge();
     if (page === 'cars') { await showCars(); if (opt === 'add') openAdd(); }
     else if (page === 'services') {
       await showServices();
     }
+    else if (page === 'recordings') await showRecordings(new URLSearchParams(opt || '').get('car'));
     else if (page === 'basket') await showBasket();
     else if (page === 'account') showAccount();
     else if (page === 'admin') await showAdmin();
@@ -173,6 +177,7 @@ async function showCars() {
         ? el('a', { class: 'button', href: '#services', onclick: () => { FOCUS = c.vehicle_id; } }, 'Services') : null,
       // manage it from anywhere (1.29.0): on the Rally Tracker site, from the car over AWS IoT
       c.registered ? el('a', { class: 'button primary', href: TRACKER + 'manage.html?car=' + encodeURIComponent(c.vehicle_id) }, 'Manage controller') : null,
+      c.registered ? el('a', { class: 'button', href: '#recordings?car=' + encodeURIComponent(c.vehicle_id) }, 'Recordings') : null,
       c.registered ? el('button', { type: 'button', onclick: () => replacement(c) }, 'Replacement controller')
         : paid(svcOf(c.vehicle_id), shop.free)
           ? el('button', { type: 'button', class: 'primary', onclick: () => firstCode(c) }, 'Set up the controller')
@@ -189,6 +194,73 @@ async function showCars() {
       try { await api('POST', '/codes/cancel', { code_id: c.code_id }); } catch (e) { alert(e.message); }
       showCars();
     } }, 'Cancel'))));
+}
+
+// ------------------------------------------------------------------ a car's camera recordings (1.45.0)
+let REC_ASKED = 0;
+
+function stopRecording() {
+  const v = $('recVideo');
+  $('recPlayer').hidden = true;
+  if (v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); }
+}
+
+async function showRecordings(id) {
+  if (!id) return go('cars');
+  const asked = ++REC_ASKED;                 // another car opened meanwhile: this answer isn't wanted
+  stopRecording();
+  $('recTitle').textContent = 'Recordings';
+  $('recTotal').textContent = 'Loading\u2026';
+  $('recList').replaceChildren();
+  let r, cars;
+  try {
+    [r, cars] = await Promise.all([api('POST', '/recordings', { vehicle_id: id }), api('GET', '/cars')]);
+  } catch (e) {
+    if (asked === REC_ASKED) { $('recTotal').textContent = ''; $('recMsg').textContent = e.message; }
+    return;
+  }
+  if (asked !== REC_ASKED) return;
+  const car = cars.cars.find(c => c.vehicle_id === id);
+  if (car) $('recTitle').textContent = 'Recordings: ' + car.name;
+  $('recTotal').textContent = !r.count ? 'No recordings yet.'
+    : r.count + (r.count === 1 ? ' recording, ' : ' recordings, ') + size(r.bytes)
+      + (r.count > r.recordings.length ? '. The newest ' + r.recordings.length + ' are shown.' : '');
+  const days = new Map();
+  for (const x of r.recordings) {
+    const day = new Date(x.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(x);
+  }
+  $('recList').replaceChildren(...[...days].flatMap(([day, list]) => [el('h2', { class: 'sub' }, day),
+    el('div', { class: 'list' }, ...list.map(x => recordingRow(id, x)))]));
+}
+
+function recordingRow(id, x) {
+  const at = new Date(x.start).toLocaleTimeString('en-GB');
+  const link = download => api('POST', '/recordings/link', { vehicle_id: id, name: x.name, download });
+  const tell = e => { $('recMsg').textContent = e.message; };
+  return el('div', { class: 'item' },
+    el('div', {}, el('div', { class: 'name' }, at), el('div', { class: 'meta' }, 'Camera ' + x.camera + ' \u00b7 ' + size(x.bytes))),
+    el('div', { class: 'row' },
+      el('button', { type: 'button', class: 'primary', onclick: async () => {
+        $('recMsg').textContent = '';
+        try {
+          const l = await link(false);
+          $('recPlayer').hidden = false;
+          $('recPlaying').textContent = 'Camera ' + x.camera + ', ' + when(x.start);
+          $('recVideo').src = l.url;
+          $('recPlayer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $('recVideo').play().catch(() => { /* the browser wants a press on the player itself */ });
+        } catch (e) { tell(e); }
+      } }, 'Play'),
+      el('button', { type: 'button', onclick: async () => {
+        $('recMsg').textContent = '';
+        try { location.assign((await link(true)).url); } catch (e) { tell(e); }
+      } }, 'Download'),
+      el('button', { type: 'button', class: 'danger', onclick: async () => {
+        if (!confirm('Delete the recording from ' + when(x.start) + ', camera ' + x.camera + '? It can\u2019t be brought back.')) return;
+        try { await api('POST', '/recordings/delete', { vehicle_id: id, name: x.name }); showRecordings(id); } catch (e) { tell(e); }
+      } }, 'Delete')));
 }
 
 /** The car's controller, as it last said: its address on the car's Wi-Fi for the dash and trip tablets. */
@@ -740,7 +812,7 @@ async function customerDetail(sub, box) {
       el('dt', {}, 'Approved'), el('dd', {}, c.approved ? when(c.approved) + (c.approved_by ? ' by ' + c.approved_by : '') : '\u2014'),
       el('dt', {}, 'Public link'), el('dd', {}, c.public_link ? 'on' : 'off'),
       el('dt', {}, 'Billing'), el('dd', {}, billLine(c.billing)),
-      el('dt', {}, 'Storage'), el('dd', {}, size(c.usage.bytes) + ' in ' + c.usage.files + (c.usage.files === 1 ? ' file' : ' files') + ' (the cars\u2019 logs and settings backups)')),
+      el('dt', {}, 'Storage'), el('dd', {}, size(c.usage.bytes) + ' in ' + c.usage.files + (c.usage.files === 1 ? ' file' : ' files') + ' (the cars\u2019 logs, camera recordings and settings backups)')),
     c.you ? el('p', { class: 'small' }, 'Your own account: change it on the Account page.') : el('div', { class: 'row' },
       doit('Reset password', '/admin/customer/reset-password', { sub }, 'Reset ' + c.email + '\u2019s password? Their password stops '
         + 'working and they\u2019re signed out; their next sign-in emails them a code to choose a new one.'),
@@ -752,6 +824,7 @@ async function customerDetail(sub, box) {
       el('div', {}, el('div', { class: 'name' }, v.name, v.status === 'disabled' ? el('span', { class: 'pill bad' }, 'switched off') : null),
         el('div', { class: 'meta' }, [v.registered ? 'registered ' + when(v.registered) : 'not registered yet',
           'logs ' + size((v.usage.logs || {}).bytes),
+          'recordings ' + size((v.usage.video || {}).bytes),
           'backups ' + size((v.usage.backups || {}).bytes), v.vehicle_id].filter(Boolean).join(' \u00b7 '))),
       el('div', { class: 'row' },
         doit('Replace controller', '/admin/cars/replace', { vehicle_id: v.vehicle_id }, 'Make a code for a new or reset '

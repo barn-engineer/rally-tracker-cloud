@@ -1,5 +1,25 @@
 # RallyDash Cloud: changelog
 
+## 1.45.0
+
+**Camera recordings, kept online** (with RallyDash Android 2.18.0).
+
+- **My cars › Recordings:** each car's recordings by day, to play, download or delete. Only the car's owner sees them:
+  they aren't on the public link, and the admin sees how much storage they take, not the recordings. They stay there
+  if the Camera service ends, but no new ones are taken.
+- **How a camera sends one:** it asks `POST /api/video/upload` with the car's own upload key, and gets a link that
+  writes that one file, of that exact size and content, within the hour. The camera phone holds no AWS keys. The key
+  is in the car's file (`car.json` › `video` › `upload`), only with the Camera service; the controller passes it on.
+- Files are `video/<car>/<yyyymmdd>/cam1-<yyyymmdd-hhmmss>Z.mp4` in the log bucket, in UTC. One recording never
+  replaces another.
+- **After 90 days** they move to Glacier Instant Retrieval: cheaper to keep, and they still play at once. Nothing is
+  deleted automatically. Any other storage rules on the bucket are kept.
+- Storage isn't limited or charged for yet. It's counted for each car (the owner's Recordings page, and Admin ›
+  customer), ready for when it is.
+- `clear-test-data.ps1` also removes the recordings of the cars it removes.
+
+Deploy: `deploy.ps1 -Steps site,check`, before RallyDash Android 2.18.0. Older apps carry on as before.
+
 ## 1.44.0
 
 - **Signing in lands in the right place:** from the home page, an account with **Rally control** goes to the

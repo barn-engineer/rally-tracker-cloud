@@ -1,5 +1,5 @@
 """Tests the accounts API and its link to the registration function, against a simulated AWS (moto):
-    pip install "moto[iot,dynamodb,cognitoidp,sns]" boto3
+    pip install "moto[iot,dynamodb,cognitoidp,sns,s3]" boto3
     python accounts/test_api.py
 Needs openssl on the PATH (for a certificate request like the controller's)."""
 import json, os, sys, shutil, subprocess, tempfile, time
@@ -603,10 +603,77 @@ with mock_aws():
     s3.delete_object(Bucket="rallydash-logs-123", Key="cars/%s/car.json" % fiesta)
     r = A.handler({"rallydash": "cars"}, None)
     check(r["written"] >= 1 and (carfile(fiesta) or {}).get("video", {}).get("url") == cv["url"], "a deploy writes every car's file again")
+
+    # 1.45.0: the cameras' recordings
+    import base64, hashlib, urllib.request
+    from urllib.parse import urlsplit, parse_qs
+    import recordings as RC
+    up = cv.get("upload") or {}
+    check(up.get("url") == "https://account.rally-tracker.co.uk/api/video/upload" and len(up.get("key", "")) == 32 and up["key"] != pw,
+          "the car's file says where its cameras send recordings, with a key of its own")
+    def upl(raw=None, **kw):
+        data = kw.pop("data", b"video one")
+        b = dict({"car": fiesta, "key": up["key"], "camera": 1, "start_ms": 1797400000123, "size": len(data),
+                  "md5": base64.b64encode(hashlib.md5(data).digest()).decode()}, **kw)
+        r = A.handler({"routeKey": "POST /api/video/upload", "body": json.dumps(b) if raw is None else raw}, None)
+        return r["statusCode"], json.loads(r["body"])
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime(1797400000))
+    day, first = stamp[:8], "%s/cam1-%sZ.mp4" % (stamp[:8], stamp)
+    st, j = upl()
+    u = urlsplit(j.get("url", "")); q = parse_qs(u.query)
+    check(st == 200 and j["name"] == first and u.path == "/video/%s/%s" % (fiesta, first), "a link for one file: %s" % j.get("name"))
+    check(u.hostname == "rallydash-logs-123.s3.eu-west-1.amazonaws.com", "straight to the bucket in its own region: %s" % u.hostname)
+    check({"content-length", "content-md5", "content-type", "host"} == set(q["X-Amz-SignedHeaders"][0].split(";")) and q["X-Amz-Expires"] == ["3600"]
+          and not [k for k in q if "checksum" in k.lower()], "good for that size and MD5 only, for an hour: %s" % sorted(q))
+    check(j["headers"] == {"Content-Type": "video/mp4", "Content-MD5": base64.b64encode(hashlib.md5(b"video one").digest()).decode()}, "and the headers to send")
+    K = "video/%s/" % fiesta
+    s3.put_object(Bucket="rallydash-logs-123", Key=K + first, Body=b"video one")
+    st, j = upl()
+    check(st == 200 and j.get("have") is True and "url" not in j, "already here: nothing to send")
+    st, j = upl(data=b"another video")
+    check(st == 200 and j["name"] == first.replace("Z.mp4", "Z-2.mp4"), "a different file from the same second doesn't replace it: %s" % j)
+    st, j = upl(camera=2)
+    check(st == 200 and "/cam2-" in j["name"], "camera 2 has its own")
+    other = [c for c in call(alice, "GET /api/cars")[1]["cars"] if c["vehicle_id"] != fiesta][0]["vehicle_id"]
+    s1 = upl(key="x" * 32); s2 = upl(car=other); s3x = upl(car="veh-nobody"); s4 = upl(key=pw); s5 = upl(key="\u00e9")
+    check({x[0] for x in (s1, s2, s3x, s4, s5)} == {403} and len({x[1]["message"] for x in (s1, s2, s3x, s4, s5)}) == 1,
+          "a wrong key, another car, no such car, the live video password: all refused alike")
+    check(hook(dict(pub, password=up["key"][:24])) == 401 and hook(dict(pub, password=up["key"])) == 401, "nor does the upload key let anyone stream")
+    for bad in ({"camera": 3}, {"camera": "1"}, {"camera": True}, {"size": 0}, {"size": 6 * 1024 ** 3}, {"size": 1.5}, {"md5": "abc"}, {"md5": ""},
+                {"start_ms": -1}, {"start_ms": int(time.time() * 1000) + 3 * 86400000}, {"start_ms": None}):
+        st, j = upl(**bad)
+        check(st == 400, "refused: %s" % bad)
+    check(upl(raw="[1]")[0] == 400 and upl(raw="{")[0] == 400 and upl(raw="x" * 5000)[0] == 413, "junk refused")
+    # the owner's list
+    s3.put_object(Bucket="rallydash-logs-123", Key=K + first.replace("cam1", "cam2"), Body=b"z" * 50)
+    s3.put_object(Bucket="rallydash-logs-123", Key=K + "20260101/cam1-20260101-090000Z.mp4", Body=b"z" * 7)
+    s3.put_object(Bucket="rallydash-logs-123", Key=K + "junk.txt", Body=b"z")
+    st, j = call(alice, "POST /api/recordings", {"vehicle_id": fiesta})
+    check(st == 200 and j["count"] == 3 and j["bytes"] == 66 and [r["camera"] for r in j["recordings"]] == [2, 1, 1]
+          and j["recordings"][2]["start"] == "2026-01-01T09:00:00Z", "the owner's list, newest first: %s" % j)
+    st, j = call(alice, "POST /api/recordings/link", {"vehicle_id": fiesta, "name": first})
+    check(st == 200 and urlsplit(j["url"]).path == "/video/%s/%s" % (fiesta, first) and "attachment" not in j["url"], "a link to play one")
+    st, j = call(alice, "POST /api/recordings/link", {"vehicle_id": fiesta, "name": first, "download": True})
+    check(st == 200 and "attachment" in j["url"], "or to download it")
+    for who, name in ((zed, "another customer"), (boss, "the admin")):
+        got = [call(who, "POST /api/recordings" + r, {"vehicle_id": fiesta, "name": first})[0] for r in ("", "/link", "/delete")]
+        check(got == [404, 404, 404], "%s: no list, link or delete (%s)" % (name, got))
+    for bad in ("../../cars/x/car.json", first + "/../x", "junk.txt", "", first + "\n"):
+        check(call(alice, "POST /api/recordings/link", {"vehicle_id": fiesta, "name": bad})[0] == 400
+              and call(alice, "POST /api/recordings/delete", {"vehicle_id": fiesta, "name": bad})[0] == 400, "not a recording's name: %r" % bad)
+    st, j = call(boss, "POST /api/admin/customer", {"sub": alice["sub"]})
+    fu = [c for c in j["cars"] if c["vehicle_id"] == fiesta][0]["usage"]
+    check(st == 200 and fu["video"]["bytes"] == 67 and "cam1-" not in json.dumps(j), "the admin sees how much, not which: %s" % fu["video"])
+    st, j = call(alice, "POST /api/recordings/delete", {"vehicle_id": fiesta, "name": first})
+    check(st == 200 and call(alice, "POST /api/recordings", {"vehicle_id": fiesta})[1]["count"] == 2, "the owner deletes one")
+
     call(alice, "POST /api/subscriptions/cancel", {"vehicle_id": fiesta, "service": "camera"})
     A.ddb.update_item(TableName="RallySubscriptions", Key={"vehicle_id": {"S": fiesta}, "service": {"S": "camera"}},
                       UpdateExpression="SET paid_until = :p", ExpressionAttributeValues={":p": {"N": str(int(time.time()) - 30 * 86400)}})
     check(hook(pub) == 401, "the Camera service ended: the car may no longer publish")
+    st, j = upl()
+    check(st == 402, "nor send recordings (%s %s)" % (st, j))
+    check(call(alice, "POST /api/recordings", {"vehicle_id": fiesta})[1]["count"] == 2, "but the owner still has the ones there")
 
     # 1.42.0: the Contact us form (no sign-in)
     import contact as CT

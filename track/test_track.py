@@ -10,6 +10,8 @@ shutil.copy(os.path.join(here, "track.py"), work)
 shutil.copy(os.path.join(here, "..", "accounts", "api.py"), work)
 shutil.copy(os.path.join(here, "..", "accounts", "billing.py"), work)
 shutil.copy(os.path.join(here, "..", "accounts", "manage.py"), work)
+shutil.copy(os.path.join(here, "..", "accounts", "video.py"), work)
+shutil.copy(os.path.join(here, "..", "accounts", "recordings.py"), work)
 os.environ.update(AWS_DEFAULT_REGION="eu-west-1", AWS_REGION="eu-west-1", AWS_ACCESS_KEY_ID="x", AWS_SECRET_ACCESS_KEY="x")
 
 from moto import mock_aws

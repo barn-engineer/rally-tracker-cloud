@@ -75,6 +75,7 @@ These are the only things the two projects share. Change them in step, and note 
 | A car's identity: IoT thing `veh-<guid>`, policy `rallydash-vehicle`, topic `RALLY/LOC/<thing>` | `registration/`, `new-vehicle.ps1` | the controller's tracker |
 | Tracking messages on `RALLY/LOC/<thing>` | the *RallyDash data reference* doc | the controller's tracker |
 | Log upload: bucket `rallydash-logs-<account>`, role alias `rallydash-logs`, keys under `rallydash/` | `setup-log-upload.ps1` | the controller's uploader |
+| Camera recordings: `POST /api/video/upload`, `car.json` › `video` › `upload`, keys under `video/` | `accounts/recordings.py` | RallyDash Camera's uploader (its key comes through the controller) |
 | Layout library and backups | `setup-layout-library.ps1` | the controller's settings and setup |
 
 ## Documents
