@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally Control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M2 12h12M3 9h2v3H3zm4-3h2v6H7zm4-3h2v9h-2z' fill='%23FFB21A'/%3E%3C/svg%3E">
+<style>
+/* ---------- fonts (served from this site, so the page works on poor connections) ---------- */
+@font-face { font-family: 'DSEG7'; src: url('fonts/DSEG7Classic-BoldItalic.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'Barlow C'; src: url('fonts/barlow-condensed-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow C'; src: url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
+
+/* ---------- colour tokens: Night (default) and Day, as in RallyDash ---------- */
+:root, body.night {
+  --bg: #000000; --ink: #FFB21A; --ghost: #261A04; --muted: #A47318; --rule: #3A2909;
+  --alarm-bg: #D0281E; --alarm-ink: #000000; --warn-bg: #FFB21A; --warn-ink: #000000;
+  --good: #3FC65F; --down: #FF4A3D; --page: #0A0805; --panel: #000000;
+}
+body.day {
+  --bg: #C3CBB8; --ink: #161C14; --ghost: #B1B9A6; --muted: #4A5545; --rule: #9AA390;
+  --alarm-bg: #A3201A; --alarm-ink: #F3EADB; --warn-bg: #161C14; --warn-ink: #C3CBB8;
+  --good: #1D7A33; --down: #B3221B; --page: #AEB6A3; --panel: #C3CBB8;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page); color: var(--ink);
+  font: 500 16px/1.3 'Barlow C', 'DejaVu Sans Condensed', 'Arial Narrow', sans-serif;
+  min-height: 100vh;
+}
+button, select, input { font: inherit; color: inherit; }
+a { color: var(--ink); }
+
+/* ---------- page header ---------- */
+.cc-head {
+  position: sticky; top: 0; z-index: 50; background: var(--page);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 16px; border-bottom: 2px solid var(--rule);
+}
+.cc-head h1 { margin: 0; font: 600 22px/1 'Barlow C', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+#cc-clock { font-family: 'DSEG7', monospace; font-size: 18px; color: var(--ink); }
+#cc-cars { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 2px solid var(--rule); cursor: pointer; user-select: none; font-weight: 600; }
+.chip input { accent-color: var(--ink); margin: 0; }
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.chip .dot.live { background: var(--good); }
+.cc-btn { background: transparent; border: 2px solid var(--rule); padding: 4px 12px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
+.cc-btn:hover, .chip:hover { border-color: var(--muted); }
+#cc-msg { width: 100%; color: var(--muted); font-size: 14px; }
+#cc-msg:empty { display: none; }
+
+/* ---------- alerts ---------- */
+#alerts { position: sticky; top: 64px; z-index: 40; display: flex; flex-direction: column; gap: 8px; padding: 0 16px; margin-top: 10px; }
+.alert { background: var(--alarm-bg); color: var(--alarm-ink); padding: 10px 12px; display: flex; gap: 12px; align-items: flex-start; font-weight: 600; }
+.alert.ok { background: var(--good); color: #000; }
+.alert .txt { flex: 1; }
+.alert .sub { font-weight: 500; }
+.alert button, .alert .btns a { background: transparent; border: 2px solid currentColor; padding: 3px 10px; cursor: pointer; font-weight: 600; color: inherit; text-decoration: none; }
+.alert .btns { display: flex; gap: 6px; align-items: flex-start; }
+.alert.sos { font-size: 19px; padding: 14px 14px; outline: 4px solid var(--alarm-bg); outline-offset: 3px; animation: sosflash 1s steps(1) infinite; }
+@keyframes sosflash { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .alert.sos { animation: none; } }
+.alert.amber { background: var(--warn-bg); color: var(--warn-ink); }
+.alert.msg { background: var(--panel); color: var(--ink); border: 2px solid var(--ink); }
+.cc-btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* alerts in each car's window; the car's frame and its header chip take the colour of its most serious one */
+.caralerts { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-bottom: 2px solid var(--rule); }
+.caralerts:empty { display: none; }
+.caralerts .alert { padding: 6px 10px; font-size: 15px; gap: 8px; }
+.caralerts .alert.sos { font-size: 17px; padding: 10px; outline-width: 3px; outline-offset: -3px; }
+.caralerts .alert button, .caralerts .alert .btns a { padding: 1px 8px; }
+.car.al-sos { border-color: var(--alarm-bg); outline: 4px solid var(--alarm-bg); outline-offset: -2px; animation: sosflash 1s steps(1) infinite; }
+.car.al-red { border-color: var(--alarm-bg); outline: 2px solid var(--alarm-bg); outline-offset: -2px; }
+.car.al-amber { border-color: var(--warn-bg); }
+@media (prefers-reduced-motion: reduce) { .car.al-sos { animation: none; } }
+.chip .nm { cursor: pointer; }
+.chip.al-sos, .chip.al-red { background: var(--alarm-bg); border-color: var(--alarm-bg); color: var(--alarm-ink); }
+.chip.al-sos { animation: chipflash 1s steps(1) infinite; }
+@keyframes chipflash { 50% { background: transparent; color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .chip.al-sos { animation: none; } }
+.chip.al-amber { background: var(--warn-bg); border-color: var(--warn-bg); color: var(--warn-ink); }
+.chip.al-msg { border-color: var(--ink); }
+.retbadge { background: var(--muted); color: var(--bg); font-weight: 600; font-size: 13px; padding: 0 6px; letter-spacing: .08em; }
+.car.retired .dash, .car.retired .extra { opacity: .4; filter: grayscale(1); }
+.stagebar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 5px 12px; border-bottom: 2px solid var(--rule); font-size: 16px; }
+.stagebar i { color: var(--rule); font-style: normal; }
+.stagebar .clock { font-family: 'DSEG7', monospace; font-size: 18px; }
+.stagebar .st { color: var(--muted); }
+.stagebar .st-running { color: var(--good); font-weight: 600; }
+.stagebar .over { color: var(--down); font-weight: 600; }
+.stagebar .old { color: var(--muted); }
+
+/* ---------- car grid ---------- */
+#cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 600px), 1fr)); gap: 16px; padding: 16px; }
+.car { background: var(--panel); border: 2px solid var(--rule); display: flex; flex-direction: column; }
+.car-head { display: flex; align-items: baseline; gap: 10px; padding: 6px 12px; border-bottom: 2px solid var(--rule); }
+.car-head .name { font-weight: 600; font-size: 20px; letter-spacing: .04em; }
+.car-head .age { color: var(--muted); font-size: 15px; }
+.car-head .age.stale { color: var(--down); }
+.car-head .sp { flex: 1; }
+.car-head a { font-size: 14px; color: var(--muted); }
+.cc-empty { padding: 40px 16px; color: var(--muted); text-align: center; font-size: 18px; }
+
+/* ---------- the overview: one map, a card per car, the latest stage finish ---------- */
+#cc-over { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+#cc-mapbox { position: relative; border: 2px solid var(--rule); min-height: 55vh; display: flex; }
+#cc-bigmap { flex: 1; min-height: 55vh; background: #13221a; }
+.cc-legend { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; z-index: 2;
+             font-size: 14px; font-weight: 600; }
+.cc-legend span { background: rgba(0,0,0,.78); color: #FFB21A; padding: 4px 9px; border: 1px solid var(--rule); }
+.cc-legend .cc-btn { background: rgba(0,0,0,.85); color: #FFB21A; border-color: #FFB21A; min-height: 36px; }
+#cc-banner { border: 2px solid var(--ink); padding: 10px 12px; background: var(--panel); }
+#cc-banner .bn-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#cc-banner .bn-k { font-weight: 600; font-size: 15px; letter-spacing: .1em; }
+#cc-banner .bn-car { font-weight: 600; font-size: 22px; }
+#cc-banner .bn-ago { margin-left: auto; font-size: 15px; color: var(--muted); }
+#cc-banner .bn-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 2px; font-size: 17px; }
+#cc-banner .seg { font-family: 'DSEG7', monospace; font-size: 30px; }
+#cc-banner .bn-sub { color: var(--muted); font-size: 16px; }
+#cc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+#cc-cards .cc-empty { grid-column: 1 / -1; padding: 20px 8px; }
+.cc-card { text-align: left; background: var(--panel); color: var(--ink); border: 2px solid var(--rule); padding: 8px 10px; cursor: pointer; min-height: 44px; }
+.cc-card:hover { border-color: var(--muted); }
+.cc-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cc-card-h { display: flex; align-items: baseline; gap: 8px; }
+.cc-card .cdot { width: 12px; height: 12px; border-radius: 50%; flex: none; align-self: center; border: 2px solid #fff; }
+.cc-card .cname { font-weight: 600; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cc-card .cstate { margin-left: auto; font-size: 13px; white-space: nowrap; color: var(--muted); }
+.cc-card .cstate.live { color: var(--good); } .cc-card .cstate.fin { color: var(--ink); } .cc-card .cstate.ret { color: var(--down); }
+.cc-card-d { display: flex; align-items: baseline; gap: 6px 10px; margin-top: 4px; }
+.cc-card-d .seg { font-family: 'DSEG7', monospace; font-size: 28px; }
+.cc-card-d .u { font-size: 13px; color: var(--muted); margin-right: 8px; }
+.cc-card-l { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.cc-card.stale .cc-card-d { opacity: .55; }
+.cc-card.al-red, .cc-card.al-sos { border-color: var(--alarm-bg); box-shadow: inset 0 0 0 2px var(--alarm-bg); }
+.cc-card.al-amber { border-color: var(--warn-bg); }
+/* a car's full dashboard: over the overview, as the Control Centre always showed a car */
+#cc-detail { position: fixed; inset: 12px; z-index: 60; background: var(--page); border: 2px solid var(--ink);
+             display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+#cc-detail[hidden] { display: none; }
+.cc-detail-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 2px solid var(--rule); }
+#cc-detail-name { font-weight: 600; font-size: 22px; }
+.cc-detail-head .sp { flex: 1; }
+.cc-detail-head .hint { color: var(--muted); font-size: 14px; }
+#cc-detail #cc-grid { flex: 1; min-height: 0; overflow: auto; grid-template-columns: minmax(0, 1fr); }
+
+/* u is worked out where it is declared (the dash), so the hero's own size container below does not change it */
+@property --u { syntax: '<length>'; inherits: true; initial-value: 8px; }
+
+/* ---------- the dashboard mirror (RallyDash 1.8.0 layout, 800 x 480, u = 1/100 of the width) ---------- */
+.dash { container-type: inline-size; aspect-ratio: 5 / 3; background: var(--bg); position: relative; overflow: hidden; }
+.dash-in {
+  --u: 1cqw;
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr);   /* never wider than the dash: long light labels shorten instead */ grid-template-rows: calc(var(--u) * 5) 1fr auto auto minmax(calc(var(--u) * 5), auto);
+  row-gap: calc(var(--u) * 1.2);
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 2) calc(var(--u) * .8);
+  color: var(--ink);
+}
+.dash-in.t12 { row-gap: calc(var(--u) * .9); }
+
+/* rev strip */
+.rev { display: flex; align-items: flex-end; gap: calc(var(--u) * .45); height: 100%; }
+.rev i { flex: 1; background: var(--ghost); height: 62%; }
+.rev i.hi { height: 100%; }
+.rev i.on { background: var(--ink); }
+.rev.shift i { background: var(--alarm-bg); }
+.rev.shift.blink { animation: blink .32s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rev.shift.blink { animation: none; } }
+
+/* digits: ghost 8s underneath, the value on top, both right-aligned */
+.dg { position: relative; display: inline-block; font-family: 'DSEG7', monospace; line-height: 1; white-space: pre; font-variant-numeric: tabular-nums; }
+.dg .gh { color: var(--ghost); }
+.dg .v { position: absolute; right: 0; top: 0; color: var(--ink); }
+
+/* hero row */
+.hero { display: flex; align-items: flex-end; border-bottom: 2px solid var(--rule); padding-bottom: calc(var(--u) * .8); min-height: 0; container-type: size; }
+.hero .blk { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }   /* digits keep their own width under a wide caption */
+.hero .blk.right { border-left: 2px solid var(--rule); padding-left: calc(var(--u) * 1.6); margin-left: calc(var(--u) * 1.6); }
+.hero .sp { flex: 1; }
+.hero .cap { font-weight: 600; font-size: calc(var(--u) * 2.8); color: var(--muted); display: flex; align-items: center; gap: calc(var(--u) * 1.2); white-space: nowrap; }
+/* digit sizes from the design, shrunk to fit when 12 gauges and a row of lights leave less height */
+.hero .dg { font-size: min(calc(var(--u) * 10.6), calc(100cqh - var(--u) * 4.4)); }
+.hero.one .dg { font-size: min(calc(var(--u) * 13.5), calc(100cqh - var(--u) * 4.4)); }
+.dash-in.t12 .hero .dg { font-size: min(calc(var(--u) * 7.2), calc(100cqh - var(--u) * 4.4)); }
+.hero .rpm.flag .v { color: var(--alarm-bg); }
+.badge { font-size: calc(var(--u) * 2.2); font-weight: 600; padding: 0 calc(var(--u) * .8); line-height: 1.35; letter-spacing: .04em; }
+.badge.fault { background: var(--alarm-bg); color: var(--alarm-ink); font-size: calc(var(--u) * 2.5); animation: pulse 1s steps(1) infinite; outline: 2px solid var(--alarm-bg); outline-offset: 2px; }
+.badge.limit { background: var(--ink); color: var(--bg); }
+.badge.armed { background: var(--good); color: var(--bg); }
+@keyframes pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .badge.fault { animation: none; } }
+
+/* gauge tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: calc(var(--u) * 1.2); row-gap: calc(var(--u) * 1.2); }
+.tile { border-left: 2px solid var(--rule); padding: calc(var(--u) * .3) calc(var(--u) * .8) calc(var(--u) * .2) calc(var(--u) * 1); min-width: 0; }
+.tile .top { display: flex; justify-content: space-between; gap: 4px; font-size: calc(var(--u) * 2.5); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.tile .note { font-size: calc(var(--u) * 2.2); font-weight: 500; }
+.tile .val { display: flex; justify-content: flex-end; align-items: baseline; gap: calc(var(--u) * .6); }
+.tile .dg { font-size: calc(var(--u) * 5.8); }
+.dash-in.t4 .tile .dg { font-size: calc(var(--u) * 7.5); }
+.dash-in.t12 .tile .dg { font-size: calc(var(--u) * 4.2); }
+.tile .unit { font-size: calc(var(--u) * 2.4); color: var(--muted); min-width: calc(var(--u) * 3); }
+.tile.warn { background: var(--warn-bg); border-left-color: var(--warn-bg); }
+.tile.alarm { background: var(--alarm-bg); border-left-color: var(--alarm-bg); }
+.tile.warn .top, .tile.warn .unit, .tile.warn .dg .v { color: var(--warn-ink); }
+.tile.alarm .top, .tile.alarm .unit, .tile.alarm .dg .v { color: var(--alarm-ink); }
+.tile.warn .dg .gh { color: color-mix(in srgb, var(--warn-ink) 14%, var(--warn-bg)); }
+.tile.alarm .dg .gh { color: color-mix(in srgb, var(--alarm-ink) 14%, var(--alarm-bg)); }
+
+/* status lights row (RallyDash 1.7.0) */
+.lamps { display: grid; gap: calc(var(--u) * .5) calc(var(--u) * .7); }
+.lamp { min-width: 0; text-align: center; border: 2px solid var(--rule); color: var(--ghost);
+        font: 600 calc(var(--u) * 2.2)/1.5 'Barlow C', sans-serif; text-transform: uppercase; letter-spacing: .03em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 calc(var(--u) * .4); }
+.lamp.nodata { border-style: dashed; }
+.lamp.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lamp.good { background: var(--good); border-color: var(--good); color: var(--bg); }
+.lamp.warn { background: var(--warn-bg); border-color: var(--warn-bg); color: var(--warn-ink); }
+.lamp.alarm { background: var(--alarm-bg); border-color: var(--alarm-bg); color: var(--alarm-ink); }
+.dash-in.t12 .tiles { row-gap: calc(var(--u) * .6); }
+/* the busiest layout (12 gauges and two rows of lights): tighter gauges so rpm and speed keep a useful size */
+.dash-in.t12.lamps2 { row-gap: calc(var(--u) * .6); }
+.dash-in.t12.lamps2 .tile .dg { font-size: calc(var(--u) * 3.6); }
+.dash-in.t12.lamps2 .tile .top { font-size: calc(var(--u) * 2.2); }
+.dash-in.t12.lamps2 .tile { padding-top: 0; padding-bottom: 0; }
+.dash-in.lamps2 .lamp { line-height: 1.3; }
+
+/* status line */
+.status { display: flex; align-items: center; gap: calc(var(--u) * 2.4); border-top: 2px solid var(--rule); font-size: calc(var(--u) * 2.6); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.light { display: inline-flex; align-items: center; gap: calc(var(--u) * .8); }
+.light i { width: calc(var(--u) * 1.7); height: calc(var(--u) * 1.7); background: var(--good); border-radius: 50%; display: inline-block; }
+.light.down { color: var(--down); }
+.light.down i { background: var(--down); border-radius: 0; }
+.light.hide { display: none; }
+.status .sp { flex: 1; }
+.status .sim { background: var(--alarm-bg); color: var(--alarm-ink); padding: 0 calc(var(--u) * .8); letter-spacing: .06em; }
+.status .kind { color: var(--muted); font-weight: 500; }
+
+/* ---------- other parameters under each dash ---------- */
+/* the car's live video under its dash (1.36.0) */
+.dashcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.dashcol > .dash { width: 100%; flex: none; }
+.ccvid { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 1 auto; }
+.ccvid[hidden] { display: none; }
+.ccvid-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 2px; }
+.ccvid-h h3 { margin: 0; font: 600 13px/1 'Barlow C', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ccvid-cams { display: flex; gap: 6px; margin-left: auto; }
+.ccvid-cams .cc-btn { min-height: 30px; padding: 0 10px; font-size: 14px; margin: 0; }
+.ccvid-cams .cc-btn.on { background: var(--ink); color: var(--page); }
+.ccvid-screen { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; max-height: 100%; }
+.ccvid-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.ccvid-msg { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-size: 15px; color: #fff; background: rgba(0,0,0,.6); }
+.ccvid-msg:empty { display: none; }
+.extra { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; padding: 12px; border-top: 2px solid var(--rule); font-size: 15px; }
+.extra h3 { margin: 0 0 4px; font: 600 13px/1 'Barlow C', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.gm svg { display: block; }
+.gm .gtxt { font-size: 14px; margin-top: 4px; white-space: nowrap; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px 12px; }
+.kv div { display: flex; flex-direction: column; }
+.kv span { color: var(--muted); font-size: 13px; }
+.kv b { font-weight: 600; font-size: 17px; }
+.trends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.trend svg { display: block; width: 100%; height: 46px; }
+.trend .now { font-weight: 600; }
+.trend .rng { color: var(--muted); font-size: 13px; }
+.evs { grid-column: 1 / -1; }
+.cmapw { grid-column: 1 / -1; }
+.cmapw .bar { display: flex; justify-content: space-between; align-items: baseline; }
+.cmapw .bar span { color: var(--muted); font-size: 13px; }
+.cmap { height: 240px; border: 2px solid var(--rule); background: var(--ghost); position: relative; }
+.cmap .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 15px; }
+#cc-dashsize { background: transparent; border: 2px solid var(--rule); padding: 3px 6px; font-weight: 600; }
+#cc-dashsize option { color: #000; }
+@media not ((min-width: 900px) and (min-height: 520px)) { #cc-dashsize { display: none; } }   /* small screens: the dash is full width */
+#cc-maptype { background: transparent; border: 2px solid var(--rule); padding: 3px 6px; font-weight: 600; }
+#cc-maptype option { color: #000; }
+.evs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.evs li { display: flex; gap: 8px; align-items: baseline; }
+.evs li time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 62px; }
+.evs .none { color: var(--muted); }
+.etype { font-weight: 600; padding: 0 6px; color: #fff; font-size: 13px; }
+
+/* ---------- event log ---------- */
+#cc-stages { padding: 0 16px 8px; }
+#cc-stages h2 { font: 600 15px/1 'Barlow C', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 8px 0; }
+#cc-stages table { width: 100%; border-collapse: collapse; font-size: 15px; }
+#cc-stages th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--rule); padding: 4px 8px; }
+#cc-stages td { border-bottom: 1px solid var(--rule); padding: 4px 8px; }
+#cc-stages td.num { font-variant-numeric: tabular-nums; }
+#cc-stages td.over { color: var(--down); } #cc-stages td.under { color: var(--good); }
+#cc-log { padding: 0 16px 24px; }
+#cc-log h2 { font: 600 15px/1 'Barlow C', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 8px 0; }
+#cc-log table { width: 100%; border-collapse: collapse; font-size: 15px; }
+#cc-log th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--rule); padding: 4px 8px; }
+#cc-log td { border-bottom: 1px solid var(--rule); padding: 4px 8px; vertical-align: top; }
+#cc-log td.t { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+#cc-stages h2 span, #cc-log h2 span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* ---------- kiosk layout: one fixed screen; only the boxes inside it scroll ----------
+   header and alerts across the top, cars on the left, stage times and the event log on the right.
+   Each row of cars fills the height (more cars than fit: the car area scrolls a row at a time);
+   in each car the dash stays in view and the extras beside or under it scroll. Small screens keep a normal page. */
+@media (min-width: 900px) and (min-height: 520px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; height: 100vh; height: 100dvh; display: grid;
+         grid-template-columns: minmax(0, 1fr);
+         grid-template-rows: auto auto minmax(0, 1fr);
+         grid-template-areas: "head" "alerts" "over"; }
+  #cc-over { grid-area: over; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 600px); gap: 12px; }
+  #cc-mapbox, #cc-bigmap { min-height: 0; }
+  #cc-side { overflow: hidden; }
+  #cc-cards { flex: 0 0 auto; max-height: 46%; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+              grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-head { grid-area: head; position: static; }
+  #alerts { grid-area: alerts; position: static; margin: 0; padding: 8px 16px 0; max-height: 26vh; overflow-y: auto; overscroll-behavior: contain; }
+  #alerts:empty { padding: 0; }
+  #cc-detail #cc-grid { min-height: 0; overflow-y: auto; overscroll-behavior: contain; grid-auto-rows: 100%; padding: 12px; gap: 12px; }
+  #cc-grid > .car { min-height: 0; overflow: hidden; }
+  /* each car's messages: its own box with a fixed limit, scrolling inside; the car's layout doesn't jump about */
+  .car > .caralerts { flex: 0 0 auto; max-height: clamp(70px, 24%, 220px); overflow-y: auto; overscroll-behavior: contain; }
+  .car > .carbody { min-height: 120px; }
+  #cc-side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  #cc-side section { min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--rule); background: var(--panel); padding: 0; }
+  #cc-stages { flex: 0 1 auto; max-height: 40%; }
+  #cc-log { flex: 1 1 0; }
+  #cc-side h2 { margin: 0; padding: 8px 10px; border-bottom: 2px solid var(--rule); }
+  #cc-side .tbl { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  #cc-side th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  #cc-side table { font-size: 14px; }
+  #cc-side td, #cc-side th { padding: 3px 6px; }
+
+  .carbody { flex: 1 1 0; min-height: 0; container: carbody / size; }
+  .carin { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  /* dash size (header "Dash" choice): its share of the car's box, under the extras (--dh, of the height)
+     or beside them (--dw, of the width) */
+  body { --dh: .46; --dw: .5; }
+  body.dash-s { --dh: .34; --dw: .38; }
+  body.dash-l { --dh: .62; --dw: .64; }
+  .carin > .dashcol { width: min(100cqw, 100cqh * var(--dh) * 5 / 3); justify-self: center; }
+  .carin > .extra { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .carin > .extra .cmap { height: clamp(200px, 45cqh, 560px); }             /* the map grows into the room a smaller dash leaves */
+  @container carbody (min-aspect-ratio: 7 / 5) {                              /* wide box: extras beside the dash */
+    .carin { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .carin > .dashcol { width: min(100cqw * var(--dw), 100cqh * 5 / 3); align-self: start; }
+    /* with live video: the column takes the Dash size's share of the width; the dash its share of the height
+       (Dash small: the most room for the picture, Dash large: the biggest dash), the picture the rest */
+    .carin > .dashcol.hasvid { width: calc(100cqw * var(--dw)); height: 100%; }
+    .carin > .dashcol.hasvid > .dash { width: min(100%, 100cqh * var(--dh) * 5 / 3); align-self: center; }
+    .carin > .dashcol.hasvid .ccvid-screen { aspect-ratio: auto; flex: 1 1 0; min-height: 120px; }
+    .carin > .extra { border-top: 0; border-left: 2px solid var(--rule); grid-template-columns: 1fr; }
+    .carin > .extra .trends { grid-template-columns: 1fr 1fr; }
+  }
+}
+
+@media (max-width: 640px) {
+  .cc-head { position: static; padding: 8px; gap: 6px 10px; }
+  .cc-head h1 { font-size: 18px; }
+  #cc-cars { order: 5; width: 100%; flex: none; }
+  #alerts { position: static; padding: 0 8px; }
+  #cc-grid { padding: 8px; gap: 8px; }
+  .extra { grid-template-columns: 1fr; }
+  .trends { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body class="night">
+<header class="cc-head">
+  <h1>Rally Control</h1>
+  <span id="cc-clock">--:--:--</span>
+  <div id="cc-cars" aria-label="Cars shown"></div>
+  <select id="cc-maptype" title="Style of the maps" aria-label="Map style">
+    <option value="roadmap">Road map</option><option value="terrain">Terrain</option><option value="hybrid">Satellite</option>
+  </select>
+  <select id="cc-dashsize" title="Size of a car's full dashboard (smaller leaves more room for its map and readings)" aria-label="Dashboard size">
+    <option value="s">Dash small</option><option value="m">Dash medium</option><option value="l">Dash large</option>
+  </select>
+  <button class="cc-btn" id="cc-driving" type="button" title="Braking, cornering, jumps and stops as dots on each car's map (last 10 minutes)">Driving on map</button>
+  <button class="cc-btn" id="cc-sound" type="button" title="Sound for new alerts on this screen">Sound off</button>
+  <a class="cc-btn" href="./" title="The map tracker">Map</a>
+  <button class="cc-btn" id="cc-theme" type="button" title="Day or Night colours (this screen only)">Day</button>
+  <div id="cc-msg"></div>
+</header>
+<div id="alerts" role="alert" aria-live="assertive"></div>
+<main id="cc-over">
+<section id="cc-mapbox" aria-label="Every car on the map">
+  <div id="cc-bigmap"><div class="cc-empty">Loading the map...</div></div>
+  <div class="cc-legend"><button class="cc-btn" id="cc-fit" type="button" title="Zoom to show every car shown">All cars</button>
+    <span>Lines: each car's last 10 minutes · click a car for its full dashboard</span></div>
+</section>
+<aside id="cc-side">
+<div id="cc-banner" role="status" hidden></div>
+<div id="cc-cards" aria-label="Cars"><div class="cc-empty">Loading cars...</div></div>
+<section id="cc-stages" style="display:none">
+  <h2>Stage times <span>(provisional: the trip meter's own)</span></h2>
+  <div class="tbl"><table><thead><tr><th>Finished</th><th>Stage</th><th>Car</th><th>Time</th><th>Bogey</th><th>vs bogey</th><th>Finish</th><th>Distance</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="cc-log">
+  <h2>Events, all cars <span>(last 2 hours)</span></h2>
+  <div class="tbl"><table><thead><tr><th>Time</th><th>Car</th><th>Event</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+</section>
+</aside>
+</main>
+<div id="cc-detail" role="dialog" aria-modal="true" aria-labelledby="cc-detail-name" hidden>
+  <div class="cc-detail-head"><span id="cc-detail-name"></span><span class="sp"></span>
+    <span class="hint">Esc or Close: back to all cars</span><button class="cc-btn" id="cc-detail-close" type="button">Close</button></div>
+  <div id="cc-grid"></div>
+</div>
+
+<script>
+// setglobal.js holds vehicles_url and the other site settings; if it fails to load, the page says so
+window.addEventListener('error', function (e) { if (e && e.filename && /setglobal/.test(e.filename)) window.__setglobalError = e.message; });
+</script>
+<!-- Google Maps (same key and loader as the map page) -->
+<script>(g => {
+        var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+            m = document, b = window;
+        b = b[c] || (b[c] = {});
+        var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+            u = () => h || (h = new Promise(async (f, n) => {
+                await (a = m.createElement("script"));
+                e.set("libraries", [...r] + "");
+                for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                e.set("callback", c + ".maps." + q);
+                a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+                d[q] = f;
+                a.onerror = () => h = n(Error(p + " could not load."));
+                a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                m.head.append(a)
+            }));
+        d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n))
+    })
+    ({key: "AIzaSyBuT8jv5eB2GZRBcba3nSXfgO4q9KjvLNQ", v: "weekly"});</script>
+<script src="./js/setglobal.js?v=19"></script>
+<script src="./js/rdauth.js?v=1"></script>
+<script src="./js/auth.js?v=10"></script>
+<script src="./js/rdnav.js?v=9"></script>
+<script src="./js/control.js?v=15"></script>
+</body>
+</html>

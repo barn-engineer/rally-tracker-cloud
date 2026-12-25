@@ -1,0 +1,448 @@
+/* dash.css - layout for Rally Tracker (replaces map.css; no Bootstrap needed)
+ *
+ * Desktop : full-screen map, floating dashboard panel top-left, replay bar bottom.
+ * Phone   : full-screen map, slim status bar on top, dashboard = bottom sheet
+ *           that peeks with the key readouts and expands when tapped.
+ */
+
+:root {
+    --bg: rgba(14, 17, 26, .88);
+    --bg-soft: rgba(255, 255, 255, .07);
+    --line: rgba(255, 255, 255, .14);
+    --fg: #e9edf5;
+    --muted: #9aa4b5;
+    --accent: #3b9cff;
+    --ok: #2ecc71;
+    --warn: #f1c40f;
+    --bad: #e74c3c;
+    --info: #3b9cff;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --topbar-h: 0px;     /* phones: height of status bar + toolbar (set below) */
+    --sheet-peek: 84px;  /* phones: height of the collapsed bottom sheet */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #0e111a;
+    color: var(--fg);
+    font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+#map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
+
+/* ---------- shared widgets ---------- */
+.btn {
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+.btn:hover { background: rgba(255, 255, 255, .13); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.block { display: block; width: 100%; }
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    flex: 0 0 auto;
+    color: var(--fg);
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, .13); }
+.icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #777; flex: 0 0 auto; }
+.dot-wait   { background: #8b94a5; }
+.dot-live   { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.dot-stale  { background: #ff9f1a; }
+.dot-down   { background: var(--bad); }
+.dot-replay { background: var(--accent); }
+
+/* ---------- toolbar (icon buttons) ---------- */
+#toolbar {
+    position: fixed;
+    z-index: 35;
+    top: 10px;
+    left: 10px;
+    width: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    background: var(--bg);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
+}
+.tool {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+}
+.tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tool .ico { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 10px; }
+.tool:hover, .tool:hover .ico { background: rgba(255, 255, 255, .12); }
+/* the real checkbox sits invisibly on top, so clicks and keyboard both work */
+.tool input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tool input:checked + .ico, button.tool.on { background: var(--accent); color: #fff; }
+.tool input:focus-visible + .ico, button.tool:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sep { width: 24px; height: 1px; margin: 3px 0; background: var(--line); flex: 0 0 auto; }
+
+/* tooltip to the right of each icon (desktop / mouse only) */
+@media (hover: hover) {
+    .tool[data-tip]::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: #000;
+        color: #fff;
+        font-size: 12px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity .12s;
+    }
+    .tool[data-tip]:hover::after { opacity: 1; }
+}
+
+/* ---------- top status pill ---------- */
+#topbar {
+    position: fixed;
+    z-index: 20;
+    top: calc(var(--safe-t) + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--bg);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+    font-size: 13px;
+    white-space: nowrap;
+}
+#infopanel { font-variant-numeric: tabular-nums; }
+
+/* ---------- dashboard panel ---------- */
+#dash {
+    position: fixed;
+    z-index: 30;
+    top: 10px;
+    left: 72px;                      /* right of the toolbar */
+    width: 324px;
+    max-height: calc(100% - 20px);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
+    overflow: hidden;
+}
+
+#dash-handle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    flex: 0 0 auto;
+}
+#dash-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dash-title { font-weight: 700; letter-spacing: .06em; font-size: 12px; color: var(--muted); flex: 1 1 auto; }
+.grip { display: none; }
+.chev { display: inline-flex; color: var(--muted); transition: transform .2s; }
+.chev svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#dash.collapsed .chev { transform: rotate(180deg); }
+
+/* peek readouts */
+.mini { display: flex; gap: 14px; flex: 1 1 auto; align-items: baseline; justify-content: space-between; }
+.mini .m { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.mini b { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mini small { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+.mini .m-main b { font-size: 26px; }
+#dash:not(.collapsed) .mini { display: none; }          /* desktop: only when collapsed */
+#dash.collapsed .dash-title { display: none; }
+
+#dash-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 12px 12px; flex: 1 1 auto; min-height: 0; }
+#dash.collapsed #dash-body { display: none; }
+
+/* gauges */
+#gauges { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px 4px; }
+.g { grid-column: span 2; min-width: 0; }
+.g.g-lg { grid-column: span 3; }
+.g.is-hidden { display: none; }
+.g svg { display: block; width: 100%; height: auto; }
+.g-lg svg { max-width: 160px; margin: 0 auto; }
+
+.g-track { fill: none; stroke: rgba(255, 255, 255, .12); stroke-width: 8; stroke-linecap: round; }
+.g-zone  { fill: none; stroke-width: 2.4; opacity: .9; }
+.g-val   { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray .25s linear; }
+.g-val.is-empty { stroke-opacity: 0; }
+.g-text  { fill: var(--fg); font-size: 20px; font-weight: 700; text-anchor: middle; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.g-unit  { fill: var(--muted); font-size: 7.5px; text-anchor: middle; font-family: system-ui, sans-serif; }
+.g-label { fill: var(--muted); font-size: 8px; letter-spacing: .08em; text-anchor: middle; font-family: system-ui, sans-serif; }
+.c-ok   { stroke: var(--ok); }
+.c-warn { stroke: var(--warn); }
+.c-bad  { stroke: var(--bad); }
+.c-info { stroke: var(--info); }
+
+/* bars */
+.bars { margin: 6px 0 4px; }
+.bar { display: grid; grid-template-columns: 34px 1fr 64px; align-items: center; gap: 8px; padding: 3px 0; }
+.bar-l { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.bar-t { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.bar-f { height: 100%; width: 0; background: var(--ok); border-radius: 4px; transition: width .25s linear; }
+.bar-v { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* controls */
+/* ---------- replay bar ---------- */
+#replaycontrols {
+    position: fixed;
+    z-index: 25;
+    left: 410px;
+    right: 12px;
+    bottom: 16px;
+    margin: 0 auto;
+    width: min(760px, calc(100% - 422px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
+}
+.rc-head { display: flex; align-items: center; gap: 10px; margin: -4px -4px 0; padding: 2px 4px; cursor: grab; user-select: none; -webkit-user-select: none; }
+.rc-head:active { cursor: grabbing; }
+.rc-title { flex: 1 1 auto; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.grip-dots { width: 18px; height: 10px; flex: 0 0 auto; background: radial-gradient(circle, var(--muted) 1.3px, transparent 1.6px) 0 0 / 6px 5px; }
+.icon-btn.sm { width: 28px; height: 28px; font-size: 14px; }
+.icon-btn.sm svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.icon-btn.sm.filled svg { fill: currentColor; stroke: none; }
+
+.rc-row { display: flex; align-items: flex-end; gap: 10px; }
+.rc-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); letter-spacing: .04em; min-width: 0; }
+.rc-field:first-child { flex: 1 1 auto; }
+.rc-field input, .rc-field select {
+    font: inherit; font-size: 14px; color: var(--fg);
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; min-width: 0; color-scheme: dark;
+}
+.rc-field select option { color: #000; }
+.rc-row .btn { flex: 0 0 auto; white-space: nowrap; }
+.rc-field input, .rc-field select { width: 100%; }
+.rc-speed { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; font-size: 11px; color: var(--muted); }
+.rc-speed input { flex: 1 1 auto; }
+#rangeValue { width: 3ch; text-align: right; color: var(--fg); font-variant-numeric: tabular-nums; }
+#playcontrols, #playcontrols1 { align-items: center; }
+#replay-slider { flex: 1 1 auto; min-width: 0; }
+input[type=range] { accent-color: var(--accent); height: 28px; margin: 0; }
+
+/* ---------- recorded sessions list (inside the replay panel) ---------- */
+#sessions { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.sess-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 2px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.sess-toggle svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+.sess-toggle .lbl { flex: 1 1 auto; }
+.sess-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--bg-soft); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.sess-count:empty { display: none; }
+.sess-chev { display: inline-flex; transition: transform .2s; }
+.sess-toggle.open .sess-chev { transform: rotate(180deg); }
+#sessions-list { max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px 4px; }
+.sess-day { padding: 8px 2px 3px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.sess { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; margin: 2px 0; padding: 8px 10px; font: inherit; font-size: 13px; color: var(--fg); text-align: left; background: var(--bg-soft); border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.sess:hover { background: rgba(255, 255, 255, .13); }
+.sess.on { border-color: var(--accent); background: rgba(59, 156, 255, .18); }
+.sess-t { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sess-d { flex: 0 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.sess-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 6px; font-size: 12px; color: var(--muted); }
+.sess-foot .btn { flex: 0 0 auto; padding: 5px 12px; font-size: 12px; }
+#sessions-status.err { color: #ff8a80; }
+
+/* ---------- video-file player (floating) ---------- */
+#videoplayer {
+    position: fixed;
+    z-index: 900;
+    top: 12px;
+    right: 12px;
+    width: 420px;
+    padding: 0 12px 10px;
+    background: var(--bg);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .45);
+    overflow: hidden;
+}
+#videoplayer video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 6px; }
+#videoplayer input[type=file] { display: block; width: 100%; margin: 6px 0; font-size: 12px; color: var(--muted); }
+#videoplayer button { display: inline-block; font: inherit; font-size: 13px; color: var(--fg); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 4px 0 0; cursor: pointer; }
+#videoplayer button:hover { background: rgba(255, 255, 255, .13); }
+
+/* Google Maps' own chrome: keep it out of the way of our panels */
+.gm-style .gm-style-cc, .gm-style a[href^="https://maps.google.com/maps"] { opacity: .8; }
+
+/* minimised replay: just the header bar (play / pause / progress stay), the replay keeps running */
+.rc-mini { display: none; }
+#replaycontrols.min .rc-mini { display: inline-flex; }
+#replaycontrols.min #replay-min svg { transform: rotate(180deg); }
+.rc-prog { display: none; position: relative; height: 3px; margin-top: 2px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+#replaycontrols.min .rc-prog { display: block; }
+#replay-prog { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); }   /* width is set by ui.js; an empty box is zero-wide until then */
+#replaycontrols.min > :not(.rc-head):not(.rc-prog) { display: none !important; }
+#replaycontrols.min { gap: 4px; padding-bottom: 8px; width: 330px; }
+
+/* ---------- phones / narrow screens ---------- */
+@media (max-width: 768px) {
+    :root { --status-h: 36px; --tools-h: 52px; --topbar-h: calc(var(--status-h) + var(--tools-h)); }
+
+    #topbar {
+        top: 0; left: 0; right: 0;
+        transform: none;
+        height: calc(var(--status-h) + var(--safe-t));
+        padding: var(--safe-t) 14px 0;
+        border-radius: 0;
+        justify-content: center;
+        box-shadow: none;
+    }
+
+    /* toolbar becomes a strip along the top, under the status bar */
+    #toolbar {
+        top: calc(var(--safe-t) + var(--status-h));
+        left: 0; right: 0;
+        width: auto;
+        height: var(--tools-h);
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 0 6px;
+        gap: 0;
+        border-radius: 0 0 16px 16px;
+    }
+    /* the car picker (and All cars): under the toolbar, clear of the status line */
+    #vehiclebar { top: calc(var(--safe-t) + var(--topbar-h) + 8px) !important; }
+    /* ten buttons on a narrow phone: they share the width (up to 46px each) rather than run off the edge */
+    .tool { flex: 1 1 0; min-width: 0; max-width: 46px; width: auto; height: 46px; }
+    .sep { width: 1px; height: 26px; margin: 0; }
+
+    /* dashboard becomes a bottom sheet */
+    #dash {
+        top: auto; left: 0; right: 0; bottom: 0;
+        width: auto;
+        max-height: 64%;
+        border-radius: 16px 16px 0 0;
+        padding-bottom: var(--safe-b);
+    }
+    #dash-handle {
+        position: relative;
+        height: var(--sheet-peek);
+        padding: 18px 14px 6px;
+        align-items: flex-end;
+    }
+    .grip { display: block; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+    .dash-title { display: none; }
+    #dash:not(.collapsed) .mini { display: flex; }            /* peek strip always visible */
+    .mini .m-main b { font-size: 28px; }
+    .mini b { font-size: 21px; }
+    .chev { align-self: center; }
+    #dash-body { padding-bottom: 14px; }
+    .g-lg svg { max-width: none; }
+
+    /* bigger touch targets */
+    .btn { padding: 12px 14px; }
+    .icon-btn { width: 44px; height: 44px; }
+
+    /* replay bar sits just above the collapsed sheet */
+    #replaycontrols {            /* !important: ignore any position left over from dragging on a desktop */
+        left: 8px !important; right: 8px !important; top: auto !important;
+        bottom: calc(var(--sheet-peek) + var(--safe-b) + 8px) !important;
+        width: auto !important;
+        margin: 0;
+        padding: 8px 10px;
+    }
+    .rc-head, .rc-head:active { cursor: default; }
+    #sessions-list { max-height: 24vh; }
+    .sess-foot .btn { padding: 8px 14px; }
+    .grip-dots { display: none; }
+    body.sheet-open #replaycontrols { visibility: hidden; }
+    .rc-row { gap: 8px; }
+    /* load row: date/time on its own line, duration + Get data side by side below it */
+    #replayload { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 8px; }
+    #replayload .rc-field:first-child { grid-column: 1 / -1; }
+    #replayload .rc-field, #replayload .btn { min-width: 0; }
+    #replayload .btn { width: 100%; }
+
+    /* file-video player docks under the status bar */
+    #videoplayer {
+        left: 8px; right: 8px;
+        top: calc(var(--safe-t) + var(--topbar-h) + 8px);
+        width: auto;
+    }
+    #videoplayer video { max-height: 32vh; }
+}
+
+@media (max-width: 380px) {
+    .mini { gap: 8px; }
+    .mini b { font-size: 18px; }
+    .mini .m-main b { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .g-val, .bar-f, .chev, .sess-chev, .tool[data-tip]::after { transition: none; }
+}
+
+/* 1.22.0: the map has nothing to show (no car with Tracking or Data logging) */
+#rt-nomap { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2000; width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box; padding: 22px 24px; border-radius: 14px; background: rgba(18, 14, 9, .96); color: #f1e6cf;
+  border: 1px solid #3a2f1c; box-shadow: 0 18px 50px rgba(0,0,0,.55); text-align: center; font: 15px/1.5 system-ui, sans-serif; }
+#rt-nomap[hidden] { display: none; }
+#rt-nomap h2 { margin: 0 0 8px; font-size: 19px; }
+#rt-nomap p { margin: 0 0 16px; color: #c9b894; }
+#rt-nomap .rt-nomap-go { display: inline-block; padding: 11px 18px; border-radius: 10px; background: #ffb21a; color: #1a1203;
+  font-weight: 700; text-decoration: none; }

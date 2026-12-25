@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us: RallyDash</title>
+<meta name="description" content="Questions about RallyDash, buying it, setting it up or using it at an event: send us a message.">
+<meta name="theme-color" content="#0b0906">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0906}
+a{color:#ffb21a}a:hover{color:#ffd27a}
+[hidden]{display:none !important}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.fill{background:#ffb21a;color:#1a1203}.btn.fill:hover{background:#ffc547;color:#1a1203}
+.btn.line{border:1px solid #5a4416;color:#ffb21a}.btn.line:hover{border-color:#ffb21a}
+.big{min-height:52px;padding:0 26px;font-size:17px;border-radius:10px}
+img{display:block;max-width:100%}
+@media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
+
+.cf{display:grid;gap:16px;max-width:640px}
+.cf label{display:grid;gap:6px;font-weight:600;font-size:15px;color:#f1e6cf}
+.cf .opt{font-weight:400;color:#a8977a}
+.cf input,.cf select,.cf textarea{font:inherit;font-size:17px;color:#f1e6cf;background:#17120a;border:1px solid #3a2c12;border-radius:9px;padding:12px 14px}
+.cf input:focus,.cf select:focus,.cf textarea:focus{outline:2px solid #ffb21a;outline-offset:1px;border-color:#ffb21a}
+.cf textarea{min-height:180px;resize:vertical}
+.cf .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){.cf .two{grid-template-columns:1fr}}
+.cf .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cf button{font:inherit;border:0;cursor:pointer}
+.cf button[disabled]{opacity:.6;cursor:default}
+#cfMsg{min-height:1.5em;font-weight:600}
+#cfMsg.bad{color:#ff8a65}#cfMsg.good{color:#8fd694}
+</style>
+</head>
+<body>
+<div style="background: #0b0906; color: #f1e6cf; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
+
+<header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+  <a href="/" style="font: 700 28px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em; color: #f1e6cf; text-decoration: none">Rally<span style="color: #ffb21a">Dash</span></a>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; font-size: 15px; font-weight: 500">
+    <a href="/" style="color: #d9cbb0; text-decoration: none">Features</a>
+    <a href="/how-it-works.html" style="color: #d9cbb0; text-decoration: none">How it works</a>
+    <a href="/contact.html" aria-current="page" style="color: #ffb21a; text-decoration: none">Contact</a>
+  </nav>
+  <div class="acts" data-out>
+    <a href="/" class="btn line" data-signin>Sign in</a>
+    <a href="/" class="btn fill" data-signup>Sign up</a>
+  </div>
+  <div class="acts" data-in hidden>
+    <a href="/" data-account style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Your account</a>
+    <a href="/" data-signout style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Sign out</a>
+    <a href="/map/" class="btn fill">Live map</a>
+  </div>
+</header>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 88px; display: flex; flex-wrap: wrap; gap: 48px">
+  <div style="flex: 1 1 320px; min-width: 0; max-width: 420px">
+    <p style="margin: 0 0 14px; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #ffb21a">Contact us</p>
+    <h1 style="margin: 0; font: 700 64px/0.95 'Barlow Condensed', sans-serif; color: #fff4dc">Ask us anything</h1>
+    <p style="margin: 22px 0 0; font-size: 19px; color: #d9cbb0">Buying RallyDash, setting it up in the car, running it at an event, or something that isn't working: send us a message and we'll reply by email.</p>
+    <p style="margin: 18px 0 0; color: #a8977a">If it's about a particular car, mention its name or number in your message. Already set up? The <a href="/how-it-works.html">How it works</a> page may answer it straight away.</p>
+  </div>
+  <form class="cf" id="cf" novalidate style="flex: 1 1 480px">
+    <div class="two">
+      <label><span>Your name</span> <input id="cfName" name="name" autocomplete="name" maxlength="100" required></label>
+      <label><span>Your email</span> <input id="cfEmail" name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    </div>
+    <div>
+      <label><span>About</span>
+        <select id="cfTopic" name="topic">
+          <option value="general">A question</option>
+          <option value="buying">Buying, or billing</option>
+          <option value="setup">Help setting up</option>
+          <option value="control">Rally control, or an event</option>
+          <option value="problem">Something isn't working</option>
+        </select></label>
+    </div>
+    <label><span>Your message</span> <textarea id="cfText" name="message" maxlength="5000" required></textarea></label>
+    <!-- people never see this; bots fill it in -->
+    <div class="trap" aria-hidden="true"><label>Website <input id="cfSite" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="acts"><button type="submit" class="btn fill big" id="cfGo">Send the message</button></div>
+    <p id="cfMsg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<footer style="border-top: 1px solid #241b0c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
+    <span>RallyDash</span>
+    <a href="/map/" style="color: #a8977a">Live map</a>
+    <a href="/contact.html" style="color: #a8977a">Contact us</a>
+    <a href="/" data-account style="color: #a8977a">Your account</a>
+  </div>
+</footer>
+</div>
+<script src="/js/setglobal.js?v=19"></script>
+<script src="/js/rdauth.js?v=1"></script>
+<script src="/js/site.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var shown = Date.now();
+  var API = String(typeof rd_api_base !== 'undefined' ? rd_api_base : 'https://account.rally-tracker.co.uk/api').replace(/\/+$/, '');
+  // signed in: the email is filled in
+  if (window.RDSiteReady) window.RDSiteReady.then(function (ok) {
+    try { var c = ok && RDAuth.claims(); if (c && c.email && !$('cfEmail').value) $('cfEmail').value = c.email; } catch (e) {}
+  });
+  function say(t, good) { $('cfMsg').textContent = t; $('cfMsg').className = good ? 'good' : 'bad'; }
+  $('cf').addEventListener('input', function () { if ($('cfMsg').className === 'bad') say(''); });
+  $('cf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = { name: $('cfName').value.trim(), email: $('cfEmail').value.trim(), topic: $('cfTopic').value,
+              message: $('cfText').value.trim(), website: $('cfSite').value, ms: Date.now() - shown };
+    if (!b.name) { say('Please add your name.'); $('cfName').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email)) { say('Please add an email address we can reply to.'); $('cfEmail').focus(); return; }
+    if (b.message.length < 10) { say('Please add your message.'); $('cfText').focus(); return; }
+    $('cfGo').disabled = true; say('Sending\u2026', true);
+    fetch(API + '/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+      .then(function (x) {
+        if (x.ok) { say(x.j.message || 'Thanks: your message has been sent.', true); $('cfText').value = ''; }
+        else { say(x.j.message || 'It couldn\u2019t be sent just now: please try again in a minute.'); $('cfGo').disabled = false; }
+      })
+      .catch(function () { say('It couldn\u2019t be sent: check the connection and try again.'); $('cfGo').disabled = false; });
+  });
+})();
+</script>
+
+</body>
+</html>

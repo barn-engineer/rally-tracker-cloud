@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>RallyDash account</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="rdauth.js"></script>
+<script src="qrcode.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#cars">RallyDash <span>account</span></a>
+  <nav id="nav" hidden>
+    <a href="https://rally-tracker.co.uk/map/" class="customer-only" hidden>Live map</a>
+    <a href="https://rally-tracker.co.uk/control.html" class="customer-only" hidden>Control Centre</a>
+    <a href="#cars" data-nav="cars" class="customer-only" hidden>My cars</a>
+    <a href="#services" data-nav="services" class="customer-only" hidden>Services</a>
+    <a href="#basket" data-nav="basket" class="customer-only" hidden>Basket <span class="count" id="basketCount" hidden></span></a>
+    <a href="#account" data-nav="account">Account</a>
+    <a href="#admin" data-nav="admin" id="navadmin" hidden>Admin</a>
+    <button type="button" class="link" id="signout">Sign out</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ signed out -->
+<section data-page="welcome" hidden>
+  <div class="hero">
+    <h1>RallyDash</h1>
+    <p>Register your cars' RallyDash controllers, see them on the Rally Tracker, and show them to anyone with a public link.</p>
+    <p class="small"><a href="https://rally-tracker.co.uk/about/">What RallyDash does</a> · <a href="https://rally-tracker.co.uk/about/how-it-works.html">How it works</a></p>
+    <div class="row"><button type="button" class="primary" id="signin">Sign in</button><button type="button" id="signup">Sign up</button></div>
+    <p class="small">One sign-in for this site and the <a href="https://rally-tracker.co.uk/">Rally Tracker</a>. Sign up, confirm
+      your email, and you can add your car and choose its services straight away.</p>
+  </div>
+</section>
+
+<!-- ============================================================ signed in: my cars -->
+<section data-page="cars" hidden>
+  <div class="banner warn" id="pendingNote" hidden>
+    <b>Your account is waiting to be approved.</b> You'll be able to add cars once it has been checked. There's
+    nothing more to do: come back later.
+  </div>
+  <div class="banner bad" id="suspendedNote" hidden><b>Your account is suspended.</b> Get in touch if you think that's a mistake.</div>
+
+  <div id="carsArea" hidden>
+    <div class="head"><h1>My cars</h1><button type="button" class="primary" id="addCar">Add a car</button></div>
+
+    <div class="card start" id="startCard" hidden>
+      <h2>Getting started</h2>
+      <ol class="steps">
+        <li><b>Add your car</b>: just its name.</li>
+        <li><b>Choose its services</b>: dashboard, trip meter, camera, tracking, data logging. Monthly, cancel any time.</li>
+        <li><b>Check out</b>: the Checkout button on the Services page.</li>
+        <li><b>Set up the controller</b>: here, press <i>Set up the controller</i> and open the link (or scan the code) on the
+          phone that will be the car's controller. It installs the app and registers it as your car.</li>
+        <li><b>The tablets and camera</b> get their apps from the controller, in the car.</li>
+      </ol>
+      <button type="button" class="primary" id="startAdd">Add your car</button>
+    </div>
+
+    <div class="card" id="codeShow" hidden>
+      <h2>Set up the controller for <span id="codeFor"></span></h2>
+      <p class="small" id="codeWhat">Open this link on the Android phone that will be the car's controller: scan the QR code
+        with its camera, or email the link to it (no signing in needed there). On that phone: tap <b>Download</b> and install
+        RallyDash Controller, tap <b>Open</b>, and it fills in this car's registration code: tap <b>Register</b>. (Or type the
+        code below into the app.)</p>
+      <div class="install-row">
+        <img id="setupQr" alt="QR code of the set-up link" width="168" height="168">
+        <div class="install-link">
+          <code id="setupUrl"></code>
+          <div class="row">
+            <button type="button" id="setupCopy">Copy link</button>
+            <a class="button" id="setupMail" href="#">Email the link</a>
+          </div>
+          <p class="small">Or, in RallyDash Controller, type this code:</p>
+          <div class="bigcode" id="codeText"></div>
+        </div>
+      </div>
+      <p class="small">Works once, until <b id="codeUntil"></b>, and is shown only now (if it's lost, make another: the old one can be
+        cancelled below). Keep it to yourself. The phone needs internet while it registers.</p>
+      <button type="button" id="codeDone">Done</button>
+    </div>
+
+    <form class="card" id="f-addcar" hidden>
+      <h2>Add a car</h2>
+      <label>The car's name <input name="name" maxlength="64" placeholder="e.g. Mini R56" required></label>
+      <p class="small">Next you choose its services and check out. Then its controller can be set up from here.</p>
+      <p class="msg" role="alert"></p>
+      <div class="row"><button class="primary">Add it and choose services</button><button type="button" id="addCancel">Cancel</button></div>
+    </form>
+
+    <div class="list" id="carList"></div>
+    <p class="empty" id="noCars" hidden>No cars yet. <b>Add a car</b> to choose its services.</p>
+
+    <h2 class="sub" id="linkHead" hidden>Public link</h2>
+    <div class="card" id="linkCard" hidden>
+      <p class="small">A link anyone can open to watch your cars with Tracking on the Rally Tracker, live and their recorded
+        runs, without signing in. Crew text messages are never shown. Make a new link at any time: the old one stops working.</p>
+      <p class="small warn" id="linkLapsed" hidden>None of your cars has Tracking now, so the link shows nothing. Add Tracking
+        to a car (Services), or switch the link off.</p>
+      <p id="linkState"></p>
+      <div class="bigcode link" id="linkUrl" hidden></div>
+      <div class="row"><button type="button" class="primary" id="linkNew">Make a public link</button>
+        <button type="button" id="linkCopy" hidden>Copy</button>
+        <button type="button" class="danger" id="linkOff" hidden>Switch it off</button></div>
+    </div>
+
+    <div id="codesArea" hidden>
+      <h2 class="sub">Set-up links not used yet</h2>
+      <div class="list" id="codeList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ signed in: services -->
+<section data-page="services" hidden>
+  <div class="banner warn" id="svcPending" hidden><b>Your account is waiting to be approved.</b> Services can be chosen once it has been checked.</div>
+  <div id="svcArea" hidden>
+    <div class="head"><h1>Services</h1><a class="button primary" href="#basket" id="svcToBasket" hidden>Checkout</a></div>
+    <p class="small">Each car has its own services, paid monthly; Rally control is for your whole account. Cancel any time: a service keeps working to the end of
+      the month paid for. If a payment is missed it keeps working for <span class="graceDays">7</span> more days, then stops
+      (never while the car is moving).</p>
+    <div class="banner good" id="svcFree" hidden><b>Every service is free with your account.</b> All your cars have
+      everything, and there's nothing to pay.</div>
+    <div class="grid" id="catalogue"></div>
+
+    <div id="svcCars"></div>
+    <div class="checkout-bar" id="checkoutBar" hidden>
+      <span id="checkoutSum"></span>
+      <a class="button primary" href="#basket" id="checkoutGo">Checkout</a>
+    </div>
+    <p class="empty" id="svcNoCars" hidden>No cars yet: <a href="#cars">add your car</a> first, then choose its services here.</p>
+
+  </div>
+</section>
+
+<!-- ============================================================ signed in: basket and checkout -->
+<section data-page="basket" hidden>
+  <div class="head"><h1>Basket</h1></div>
+  <div id="basketArea">
+    <div class="list" id="basketList"></div>
+    <p class="empty" id="basketEmpty" hidden>The basket is empty: choose services on the <a href="#services">Services</a> page.</p>
+    <div class="total" id="basketTotal" hidden></div>
+    <form class="card" id="f-pay" hidden autocomplete="off">
+      <h2>Pay</h2>
+      <div class="banner warn"><b>Simulated payment.</b> Nothing is charged and the card number isn't kept. Try
+        <code>4242 4242 4242 4242</code> (pays), <code>4000 0000 0000 0002</code> (declined),
+        <code>4000 0000 0000 9995</code> (insufficient funds) or <code>4000 0000 0000 0341</code> (pays now, renewals fail),
+        with any future expiry and any 3 digits.</div>
+      <label>Name on the card <input name="cname" maxlength="80" required></label>
+      <label>Card number <input name="number" inputmode="numeric" maxlength="23" placeholder="1234 5678 9012 3456" required></label>
+      <div class="row two">
+        <label>Expiry <input name="expiry" placeholder="MM/YY" maxlength="7" required></label>
+        <label>Security code <input name="cvc" inputmode="numeric" maxlength="4" placeholder="123" required></label>
+      </div>
+      <p class="small" id="payNote"></p>
+      <p class="msg" role="alert"></p>
+      <button class="primary" id="payBtn">Pay</button>
+    </form>
+  </div>
+  <div class="card" id="paidCard" hidden>
+    <h2>Paid: thank you</h2>
+    <p id="paidText"></p>
+    <div id="paidNext" hidden>
+      <h3>Next: set up the controller</h3>
+      <p class="small">Get a set-up link for each car, and open it on the phone that will be its controller: it installs the app
+        and registers it as the car. The car's tablets and camera then get their apps from the controller.</p>
+      <div class="row" id="paidCars"></div>
+    </div>
+    <a class="button" href="#services" id="paidSvc">Go to my services</a>
+  </div>
+</section>
+
+<!-- ============================================================ signed in: account -->
+<section data-page="account" hidden>
+  <h1>Account</h1>
+  <div class="card">
+    <h2>You</h2>
+    <p><span id="meEmail"></span> · <span id="meStatus"></span></p>
+  </div>
+  <!-- 1.28.0: billing lives here (it was at the bottom of Services) -->
+  <div class="card customer-only" id="billCard">
+    <h2>Billing</h2>
+    <p id="billSummary"></p>
+    <div class="list" id="payList"></div>
+  </div>
+  <div class="card">
+    <h2>Two-factor sign-in</h2>
+    <p class="small">A code as well as your password when you sign in. Use an authenticator app, codes by email, or both
+      (then the sign-in page asks which).</p>
+    <h3>Authenticator app</h3>
+    <p id="mfaState"></p>
+    <div id="mfaSetup" hidden>
+      <ol class="steps">
+        <li>Open an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password…).</li>
+        <li>Scan this, or type the key in:</li>
+      </ol>
+      <div class="qr"><img id="mfaQr" alt="QR code for your authenticator app"></div>
+      <p class="mono" id="mfaKey"></p>
+      <form id="f-mfaverify">
+        <label>Then enter the 6-digit code it shows <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <p class="msg" role="alert"></p>
+        <button class="primary">Switch it on</button>
+      </form>
+    </div>
+    <div class="row"><button type="button" id="mfaStart" class="primary">Set up the authenticator app</button>
+      <button type="button" id="mfaOff" hidden>Switch it off</button></div>
+    <h3>Codes by email</h3>
+    <p id="emailMfaState"></p>
+    <div class="row"><button type="button" id="emailMfaOn" class="primary">Email me a code when I sign in</button>
+      <button type="button" id="emailMfaOff" hidden>Switch it off</button></div>
+  </div>
+  <form class="card" id="f-password">
+    <h2>Change password</h2>
+    <label>Current password <input type="password" name="old" autocomplete="current-password" required></label>
+    <label>New password <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+      <small>At least 6 characters, with upper and lower case letters and a number.</small></label>
+    <p class="msg" role="alert"></p>
+    <button>Change it</button>
+  </form>
+  <div class="card">
+    <h2>Signed in elsewhere?</h2>
+    <p class="small">Signs this account out on every device and browser.</p>
+    <button type="button" id="signoutAll">Sign out everywhere</button>
+  </div>
+</section>
+
+<!-- ============================================================ signed in: admin -->
+<section data-page="admin" hidden>
+  <h1>Admin</h1>
+  <div class="banner warn" id="adminMfa" hidden>Switch on <a href="#account">two-factor sign-in</a> to use the admin page.</div>
+  <div id="adminArea" hidden>
+    <h2 class="sub">Services and prices</h2>
+    <div class="card">
+      <p class="small">Monthly prices. New subscriptions and the next renewals use them. Payments are simulated.</p>
+      <div class="list" id="priceList"></div>
+      <div class="row"><button type="button" class="primary" id="pricesSave">Save prices</button>
+        <button type="button" id="renewNow">Run renewals now</button></div>
+      <p class="small">Renewals also run by themselves once a day.</p>
+    </div>
+
+    <h2 class="sub">Apps to download</h2>
+    <div class="card">
+      <p class="small">Upload each app's APK (from Android Studio: Build › Build APK). Customers get the latest one, and only
+        from the car's controller (Dash, Trip, Camera, for the services paid for) or, for the controller, its set-up link and the Services page once something is paid for.</p>
+      <div class="list" id="apkList"></div>
+    </div>
+
+    <h2 class="sub">Customers</h2>
+    <p class="small">Accounts, their cars, sign-in and storage. Where cars have been isn't shown here: only a car's owner (and anyone
+      they give its public link to) can see its tracking.</p>
+    <div class="list" id="acctList"></div>
+    <h2 class="sub">All cars</h2>
+    <div class="list" id="adminCarList"></div>
+    <h2 class="sub">Codes not used yet</h2>
+    <div class="list" id="adminCodeList"></div>
+  </div>
+</section>
+
+<p class="loading" id="loading" hidden>Loading…</p>
+</main>
+<footer class="foot">RallyDash<span class="signed-in-only" hidden><span class="customer-only" hidden> · <a href="https://rally-tracker.co.uk/map/">Rally Tracker</a></span> · <a href="#account">Account</a></span></footer>
+</body>
+</html>

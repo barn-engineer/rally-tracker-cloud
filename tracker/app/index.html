@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RallyDash: your car's data, on the stage and off it</title>
+<meta name="description" content="RallyDash turns an Android phone into a complete vehicle tracking and data collection system: real-time tracking, ECU and driving data, live in-car video and a rally trip meter.">
+<meta name="theme-color" content="#0b0906">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0906}
+a{color:#ffb21a}a:hover{color:#ffd27a}
+[hidden]{display:none !important}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.fill{background:#ffb21a;color:#1a1203}.btn.fill:hover{background:#ffc547;color:#1a1203}
+.btn.line{border:1px solid #5a4416;color:#ffb21a}.btn.line:hover{border-color:#ffb21a}
+.big{min-height:52px;padding:0 26px;font-size:17px;border-radius:10px}
+img{display:block;max-width:100%}
+@media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
+</style>
+</head>
+<body>
+<div style="background: #0b0906; color: #f1e6cf; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
+
+<header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+  <div style="font: 700 28px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em">Rally<span style="color: #ffb21a">Dash</span></div>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; font-size: 15px; font-weight: 500">
+    <a href="#features" style="color: #d9cbb0; text-decoration: none">Features</a>
+    <a href="/how-it-works.html" style="color: #d9cbb0; text-decoration: none">How it works</a>
+    <a href="#pricing" style="color: #d9cbb0; text-decoration: none">Pricing</a>
+    <a href="/contact.html" style="color: #d9cbb0; text-decoration: none">Contact</a>
+  </nav>
+  <div class="acts" data-out>
+    <a href="/" class="btn line" data-signin>Sign in</a>
+    <a href="/" class="btn fill" data-signup>Sign up</a>
+  </div>
+  <div class="acts" data-in hidden>
+    <a href="/" data-account style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Your account</a>
+    <a href="/" data-signout style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Sign out</a>
+    <a href="/map/" class="btn fill">Live map</a>
+  </div>
+</header>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 420px; min-width: 0">
+    <p style="margin: 0 0 14px; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #ffb21a">For motorsport crews</p>
+    <h1 style="margin: 0; font: 700 76px/0.95 'Barlow Condensed', sans-serif; letter-spacing: -.01em; color: #fff4dc">Your car's data, on the stage and off it</h1>
+    <p style="margin: 22px 0 0; font-size: 20px; color: #d9cbb0; max-width: 560px">RallyDash turns an Android phone into a complete vehicle tracking and data collection system.</p>
+    <p style="margin: 14px 0 0; font-size: 18px; color: #d9cbb0; max-width: 560px">RallyDash provides real-time vehicle tracking, ECU and driving performance data capture, and live in-car video streaming.</p>
+    <p style="margin: 14px 0 0; font-size: 18px; color: #d9cbb0; max-width: 560px">RallyDash also provides a fully featured rally trip meter, and remote vehicle monitoring and tracking for service and trackside crews.</p>
+    <p style="margin: 14px 0 0; font-size: 18px; color: #d9cbb0; max-width: 560px">RallyDash pairs in-car motion data with GPS and engine logs, to enable detailed analysis of driving and handling behaviours.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
+      <a href="/" class="btn fill big" data-signup data-out>Create an account</a>
+      <a href="/map/" class="btn fill big" data-in hidden>Open the live map</a>
+      <a href="/how-it-works.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 10px; border: 1px solid #5a4416; color: #ffb21a; font-weight: 600; text-decoration: none">See how it works</a>
+    </div>
+  </div>
+  <figure style="flex: 1 1 560px; min-width: 0; margin: 0">
+    <img src="/about/img/dash.png" alt="The RallyDash dashboard: rpm, speed, coolant, inlet air, air-fuel, battery, manifold, throttle, ignition and injector duty in amber seven-segment digits" style="width: 100%; border-radius: 16px; border: 1px solid #33270f; box-shadow: 0 30px 80px rgba(0,0,0,.6)">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">The driver's dashboard, live from the ECU.</figcaption>
+  </figure>
+</section>
+
+<section style="border-top: 1px solid #241b0c; border-bottom: 1px solid #241b0c; background: #110d07">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 28px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 32px">
+    <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Any Android phone</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">No custom box: a rugged phone is the controller.</div></div>
+    <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Speeduino or OBD-II</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Bluetooth or USB, with stock dashboards for both.</div></div>
+    <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Works without signal</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Dash and trip run on the car's own Wi-Fi; uploads catch up later.</div></div>
+    <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Pay per car, per month</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Choose only the services you use. Cancel any time.</div></div>
+  </div>
+</section>
+
+<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 24px">
+  <h2 style="margin: 0; font: 700 52px/1 'Barlow Condensed', sans-serif; color: #fff4dc">One controller, the whole crew</h2>
+  <p style="margin: 14px 0 0; max-width: 680px; color: #d9cbb0; font-size: 19px">An Android controller phone sits out of sight on the cage. The tablets in front of the crew show its pages over the car's Wi-Fi, paired so nothing else can see them.</p>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Dashboard</p>
+    <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Readable at a glance, at speed</h3>
+    <ul style="margin: 18px 0 0; padding-left: 20px; color: #d9cbb0">
+      <li>Shift lights, rpm and speed, with 4, 8 or 12 gauges of your choice</li>
+      <li>Warning and alarm limits on every gauge, and the ECU's own status lights</li>
+      <li>Design your own layout with a live preview, and share it with your other cars</li>
+      <li>Night and day colours</li>
+    </ul>
+  </div>
+  <img src="/about/img/design.png" alt="The dashboard designer: a live preview of the dash beside the list of gauges, each with warn and alarm limits" style="flex: 1 1 600px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #33270f">
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+  <img src="/about/img/trip.png" alt="The trip meter: intermediate distance, stage timer, zero and plus or minus ten metre buttons, arm, start and finish" style="flex: 1 1 600px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #33270f">
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Trip meter</p>
+    <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Fully featured rally trip meter for the co-driver</h3>
+    <ul style="margin: 18px 0 0; padding-left: 20px; color: #d9cbb0">
+      <li>Total and intermediate distance from GPS, with ±10 m corrections and freeze</li>
+      <li>Stage timer with bogey time and pace, and the next time control</li>
+      <li>Stage lists for the whole event, loaded from a shared library</li>
+      <li>Works with Bluetooth remote buttons, keypads and foot pedals</li>
+    </ul>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Tracking and Rally control</p>
+    <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">The team sees the car, live</h3>
+    <ul style="margin: 18px 0 0; padding-left: 20px; color: #d9cbb0">
+      <li>Live position on the Rally Tracker map, replays of every run</li>
+      <li>Impacts, spins and a possible off flagged straight away</li>
+      <li>Crew messages: OK, need help, SOS</li>
+      <li>The Control Centre: every car on one screen, with its dashboard</li>
+      <li>A public link to show your car to family and fans</li>
+    </ul>
+  </div>
+  <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
+    <img src="/about/img/two-cars-satellite.jpg?v=1" alt="Cars 51 and 57 live on a night navigation rally near Elveden at 02:16: their routes and trails over a darkened satellite map, each car's speed, and how far apart they are along the route" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">Two cars on a night navigation rally, drawn from real tracking data (an illustration). Imagery © Stadia Maps © CNES, Distribution Airbus DS, © Airbus DS, © PlanetObserver (Contains Copernicus Data) © OpenMapTiles © OpenStreetMap contributors.</figcaption>
+  </figure>
+
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+  <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
+    <img src="/about/img/two-cars-night.jpg?v=1" alt="Cars 51 and 57 at 02:16 on a night rally: two glowing routes, each car with its trail and speed, and a strip showing where both are along the route" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">Every car on the route at 02:16, from real tracking data (an illustration).</figcaption>
+  </figure>
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Through the night</p>
+    <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Every car on the route, live</h3>
+    <ul style="margin: 18px 0 0; padding-left: 20px; color: #d9cbb0">
+      <li>Each car's position and speed, every second, wherever there's mobile signal</li>
+      <li>Its trail, so you can see which way it's heading</li>
+      <li>Follow one car, or the whole field from the Control Centre</li>
+      <li>Replays of every run afterwards</li>
+    </ul>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">In-car video</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">A second phone with a USB camera streams and records the car's view, with speed, rpm and g-forces drawn on the picture. Controlled from the dash.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Data logging</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Every drive's full ECU, GPS and motion log, uploaded when there's signal and kept online for replay and looking back.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Motion sensing</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Braking, cornering, jumps, spins and impacts from the phone's sensors, calibrated by itself as you drive.</p>
+  </div>
+</section>
+
+<section id="pricing" style="background: #110d07; border-top: 1px solid #241b0c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 80px 32px">
+    <h2 style="margin: 0; font: 700 52px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Pay only for what the car uses</h2>
+    <p style="margin: 14px 0 32px; max-width: 680px; color: #d9cbb0; font-size: 19px">Services are per car, paid monthly. The controller app is free. Miss a payment and everything keeps working for 7 days, and a service never switches off while the car is moving.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Dashboard</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£4<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
+      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Trip meter</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£3<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
+      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Camera</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£3<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">with Tracking</div></div>
+      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Tracking</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£5<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
+      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Data logging</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£2<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">with Tracking</div></div>
+      <div style="background: #17120a; border: 1px solid #5a4416; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Rally control</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£15<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">Per account, not per car</div></div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px; text-align: center">
+  <h2 style="margin: 0; font: 700 56px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Ready for the next event?</h2>
+  <p style="margin: 16px auto 0; max-width: 560px; color: #d9cbb0; font-size: 19px">Create an account, add your car and choose its services. The controller installs from a link on your phone.</p>
+  <div class="acts" style="justify-content: center; margin-top: 28px">
+    <a href="/" class="btn fill big" data-signup data-out>Create an account</a>
+    <a href="/" class="btn line big" data-signin data-out>Sign in</a>
+    <a href="/map/" class="btn fill big" data-in hidden>Open the live map</a>
+  </div>
+</section>
+
+<footer style="border-top: 1px solid #241b0c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
+    <span>RallyDash</span>
+    <a href="/map/" style="color: #a8977a">Live map</a>
+    <a href="/how-it-works.html" style="color: #a8977a">How it works</a>
+    <a href="/contact.html" style="color: #a8977a">Contact us</a>
+    <a href="/" data-account style="color: #a8977a">Your account</a>
+  </div>
+</footer>
+</div>
+<script src="/js/setglobal.js?v=19"></script>
+<script src="/js/rdauth.js?v=1"></script>
+<script src="/js/site.js?v=3"></script>
+</body>
+</html>
