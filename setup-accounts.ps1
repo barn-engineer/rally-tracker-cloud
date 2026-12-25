@@ -272,6 +272,8 @@ $perms = @{
            Condition = @{ StringLike = @{ "s3:prefix" = @("rallydash/*", "video/*", "backups/*", "cars/*") } } },
         # each car's name and services, for its controller
         @{ Effect = "Allow"; Action = @("s3:GetObject", "s3:PutObject"); Resource = "arn:aws:s3:::rallydash-logs-$acct/cars/*" },
+        # each car's saved settings (1.46.0): for its owner to look at while the car is off. Read only
+        @{ Effect = "Allow"; Action = "s3:GetObject"; Resource = "arn:aws:s3:::rallydash-logs-$acct/backups/*" },
         # the cameras' recordings (1.45.0): short links to send one, play one or download one, and the owner's delete
         @{ Effect = "Allow"; Action = @("s3:GetObject", "s3:PutObject", "s3:DeleteObject"); Resource = "arn:aws:s3:::rallydash-logs-$acct/video/*" },
         # the apps: uploads from the admin page, short download links for subscribers
@@ -459,7 +461,7 @@ $signedIn = @("GET /api/me", "GET /api/cars", "GET /api/codes", "POST /api/cars/
               "POST /api/admin/codes/cancel", "GET /api/admin/customers", "POST /api/admin/customer",
               "POST /api/admin/customer/reset-password", "POST /api/admin/customer/reset-mfa", "POST /api/admin/customer/sign-out",
               "POST /api/admin/cars/replace", "GET /api/link",
-              "POST /api/link/new", "POST /api/link/off", "POST /api/manage/request", "POST /api/manage/status",
+              "POST /api/link/new", "POST /api/link/off", "POST /api/manage/request", "POST /api/manage/status", "POST /api/manage/saved",
               "GET /api/shop", "POST /api/cars/new", "POST /api/checkout", "POST /api/subscriptions/cancel", "POST /api/subscriptions/resume",
               "GET /api/payments", "POST /api/download", "GET /api/admin/prices", "POST /api/admin/prices", "GET /api/admin/apks",
               "POST /api/admin/apks/upload", "POST /api/admin/apks/done", "POST /api/admin/billing/fail", "POST /api/admin/billing/renew",

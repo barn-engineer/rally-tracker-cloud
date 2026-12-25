@@ -7,6 +7,7 @@ in parts, to the RallyManage table (kept 5 minutes). Another rule keeps RallyPre
 connected or disconnected, for "online" and "last seen".
 
   POST /api/manage/status   {vehicle_id}                                  -> online, since / last seen
+  POST /api/manage/saved    {vehicle_id}                                  -> the settings last saved to AWS (1.46.0)
   POST /api/manage/request  {vehicle_id, port, method, path, query, body} -> {status, ctype, b64, data}
 
 The controller runs the request as if it came from its own screen (no admin PIN: the account owner owns the car).
@@ -30,6 +31,9 @@ PRESENCE = os.environ.get("PRESENCE_TABLE", "RallyPresence")
 IOT_ENDPOINT = os.environ.get("IOT_ENDPOINT", "")
 WAIT_S = float(os.environ.get("MANAGE_WAIT_S", "10"))
 POLL_S = 0.2
+# 1.46.0: a question lost on the way (the car was reconnecting) is asked once more after this long. Only a question:
+# a change isn't sent twice.
+AGAIN_S = float(os.environ.get("MANAGE_AGAIN_S", "4"))
 MAX_BODY = 60000
 PATH_OK = re.compile(r"^/[A-Za-z0-9_\-./]{0,200}$")
 
@@ -105,14 +109,22 @@ def request(who, body):
         payload = json.dumps(payload)
     if payload is not None and len(payload) > MAX_BODY:
         raise A.Refused(413, "Too big to send to the controller")
-    rid = uuid.uuid4().hex
-    msg = {"id": rid, "ts": round(time.time(), 3), "port": port, "method": method, "path": path, "query": query}
+    msg = {"port": port, "method": method, "path": path, "query": query}
     if is_admin(who):           # from who is signed in, never from what the page sent
         msg["admin"] = True
     if payload is not None:
         msg["body"] = payload
-    iot().publish(topic="RALLY/CMD/%s" % vid, qos=1, payload=json.dumps(msg).encode())
-    got = wait(rid, vid)
+
+    def send():
+        rid = uuid.uuid4().hex
+        iot().publish(topic="RALLY/CMD/%s" % vid, qos=1, payload=json.dumps(dict(msg, id=rid, ts=round(time.time(), 3))).encode())
+        return rid
+    end = time.time() + WAIT_S
+    rids = [send()]
+    got = wait(rids, vid, min(AGAIN_S, WAIT_S) if method == "GET" else WAIT_S)
+    if got is None and method == "GET" and end > time.time():
+        rids.append(send())             # either answer will do: the first may only be slow
+        got = wait(rids, vid, end - time.time())
     if got is None:
         p = presence(vid)
         raise A.Refused(504, "The controller didn't answer" + (
@@ -121,33 +133,64 @@ def request(who, body):
     return got
 
 
-def wait(rid, vid, wait_s=None, sleep=time.sleep, clock=time.time):
-    """Collects the answer's parts as the IoT rule writes them; None if they don't all come in time."""
+def wait(rids, vid, wait_s=None, sleep=time.sleep, clock=time.time):
+    """Collects the answer's parts as the IoT rule writes them; None if none of these requests' come whole in time."""
     end = clock() + (WAIT_S if wait_s is None else wait_s)
     while True:
-        items = A.query_all(TableName=MANAGE, KeyConditionExpression="id = :i", ConsistentRead=True,
-                            ExpressionAttributeValues={":i": {"S": rid}})
-        items = [it for it in items if A.s(it, "thing") == vid]        # from this car only
-        if items:
-            parts = int(A.s(items[0], "parts", "1") or 1)
-            have = {int(A.s(it, "part", "0")): it for it in items}
-            if len(have) >= parts and all(i in have for i in range(parts)):
-                first = have[0]
-                out = {"status": int(A.s(first, "status", "200") or 200), "ctype": A.s(first, "ctype", "text/plain"),
-                       "b64": bool(first.get("b64", {}).get("BOOL", False)),
-                       "data": "".join(A.s(have[i], "data", "") for i in range(parts))}
-                for i in range(parts):
-                    try:
-                        A.ddb.delete_item(TableName=MANAGE, Key={"id": {"S": rid}, "part": {"N": str(i)}})
-                    except Exception:
-                        pass
-                return out
+        for rid in rids:
+            got = collect(rid, vid)
+            if got is not None:
+                return got
         if clock() >= end:
             return None
         sleep(POLL_S)
 
 
+def collect(rid, vid):
+    """One request's answer, if all of it is here."""
+    items = A.query_all(TableName=MANAGE, KeyConditionExpression="id = :i", ConsistentRead=True,
+                        ExpressionAttributeValues={":i": {"S": rid}})
+    items = [it for it in items if A.s(it, "thing") == vid]        # from this car only
+    if items:
+        parts = int(A.s(items[0], "parts", "1") or 1)
+        have = {int(A.s(it, "part", "0")): it for it in items}
+        if len(have) >= parts and all(i in have for i in range(parts)):
+            first = have[0]
+            out = {"status": int(A.s(first, "status", "200") or 200), "ctype": A.s(first, "ctype", "text/plain"),
+                   "b64": bool(first.get("b64", {}).get("BOOL", False)),
+                   "data": "".join(A.s(have[i], "data", "") for i in range(parts))}
+            for i in range(parts):
+                try:
+                    A.ddb.delete_item(TableName=MANAGE, Key={"id": {"S": rid}, "part": {"N": str(i)}})
+                except Exception:
+                    pass
+            return out
+    return None
+
+
+# not for the page: secrets, and what only means something to the controller or to RallyDash
+PRIVATE = re.compile(r"password|pin|recovery|secret|^aws_|^s3_|^cred_|^role_|^register_|^thing_|^client_|^topic$|^motion_cal$")
+
+
+def saved(who, body):
+    """The car's settings as last saved to AWS (its controller does that after each change), to look at while it's off."""
+    vid, v = _car(who, body)
+    try:
+        raw = A.s3.get_object(Bucket=A.LOG_BUCKET, Key="backups/%s/latest.json" % vid)["Body"].read(2000000)
+        b = json.loads(raw)
+        settings = {k: x for k, x in b["settings"].items() if not PRIVATE.search(k)}
+    except Exception as e:                  # none yet, or it can't be read: the page says there's none
+        print("saved settings: %s: %s" % (vid, type(e).__name__))
+        return {"vehicle_id": vid, "saved_ms": None}
+    for k in ("video_url", "video_url_2"):
+        if settings.get(k):
+            settings[k] = "set"             # it may hold a password
+    return {"vehicle_id": vid, "saved_ms": b.get("saved_ms"), "app": b.get("app"), "settings": settings,
+            "stages": b.get("stages") or [], "layouts": len(b.get("layouts") or [])}
+
+
 ROUTES = {
     "POST /api/manage/status": status,
     "POST /api/manage/request": request,
+    "POST /api/manage/saved": saved,
 }

@@ -15,7 +15,7 @@
     var ACCOUNT = API.replace(/\/api$/, '') + '/';
     var $ = function (id) { return document.getElementById(id); };
     var CAR = new URLSearchParams(location.search).get('car') || '';
-    var TAB = 'status', HOME = null, ONLINE = null, timer = null;
+    var TAB = 'status', HOME = null, ONLINE = null, timer = null, ASKING = false;
     var PAGES = {settings: '/settings', setup: '/setup', apps: '/apps', pacenotes: '/pacenotes'};
 
     window.rt_public = false;
@@ -84,7 +84,52 @@
     }
     function offline(on) {
         $('offline').hidden = !on;
+        if (on) saved(); else { $('saved').hidden = true; SAVED = null; }      // back: it may be changed now
         document.querySelectorAll('[data-pane]').forEach(function (p) { if (on) p.hidden = true; });
+    }
+
+    // ------------------------------------------------------------------ while the car is off: its settings from AWS (1.46.0)
+    // The controller saves them there soon after each change. They're to look at: a change is made with the car connected.
+    var SHOWN = [
+        ['Engine data', [['link', 'Connection', {bluetooth: 'Speeduino over Bluetooth', usb: 'Speeduino over USB', obd: 'OBD-II adapter', sim: 'Speeduino simulator', obd_sim: 'OBD-II simulator', off: 'Off'}],
+            ['coolant_warn', 'Coolant warning (\u00b0C)'], ['coolant_alarm', 'Coolant alarm (\u00b0C)'], ['iat_warn', 'Inlet air warning (\u00b0C)'], ['battery_low', 'Battery low (V)'], ['afr_lean', 'Lean above (AFR)']]],
+        ['GPS and motion', [['gps_source', 'GPS', {tablet: 'The controller\u2019s own', bluetooth: 'Bluetooth', usb: 'USB', sim: 'Simulated'}], ['motion', 'Motion sensors']]],
+        ['Dashboard', [['theme', 'Theme'], ['speed_source', 'Speed from', {gps: 'GPS', vss: 'Speeduino VSS', none: 'Not shown'}], ['speed_unit', 'Speed unit'], ['show_gear', 'Shows the gear'],
+            ['shift_start', 'Shift lights from (rpm)'], ['shift_rpm', 'Shift now (rpm)'], ['dash_tiles', 'Gauges']]],
+        ['Trip meter', [['units', 'Units'], ['calibration', 'Calibration'], ['timezone', 'Time zone']]],
+        ['Tracking and logs', [['tracker', 'Connection to RallyDash'], ['send_location', 'Sends the car\u2019s location'], ['aws_hz', 'Messages a second'],
+            ['log', 'Logs', {running: 'While the engine runs or the car moves', always: 'Always', off: 'Off'}], ['upload', 'Uploads logs']]],
+        ['Cameras', [['camera_does', 'Camera 1', {stream: 'Streams live', record: 'Records', both: 'Streams and records', off: 'Off'}],
+            ['camera_does_2', 'Camera 2', {stream: 'Streams live', record: 'Records', both: 'Streams and records', off: 'Off'}]]],
+        ['Tablets', [['wifi_ssid', 'The car\u2019s Wi-Fi'], ['auto_join', 'New tablets need no PIN'], ['tablet_kiosk', 'Tablets become the car\u2019s screen'], ['web_access', 'Web browsers can pair']]]];
+    var SAVED = null;
+    async function saved() {
+        var car = CAR, tab = TAB;
+        if (tab !== 'settings' && tab !== 'setup' && tab !== 'stages') { $('saved').hidden = true; return; }
+        try { if (!SAVED || SAVED.vehicle_id !== car) SAVED = await api('/manage/saved', {vehicle_id: car}); }
+        catch (e) { return; }
+        if (car !== CAR || tab !== TAB || $('offline').hidden) return;       // moved on, or the car is back
+        $('saved').hidden = false;
+        var s = SAVED.settings;
+        if (!SAVED.saved_ms || !s) { $('savedWhen').textContent = 'Nothing has been saved from this car yet. It\u2019s saved once the controller is set up and has been connected.'; $('savedBody').innerHTML = ''; return; }
+        $('savedWhen').textContent = 'As they were on ' + new Date(SAVED.saved_ms).toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})
+            + ', when the controller last saved them. To look at only: they can be changed when it\u2019s connected.';
+        var fact = function (n, v) { return '<div><b>' + esc(n) + '</b><span>' + esc(v) + '</span></div>'; };
+        if (tab === 'stages') {
+            $('savedBody').innerHTML = SAVED.stages.length ? '<div class="facts">' + SAVED.stages.map(function (x, i) {
+                var miles = s.units === 'miles', b = x.bogey_s;
+                return fact((i + 1) + '. ' + x.name, [x.len_m ? (x.len_m / (miles ? 1609.344 : 1000)).toFixed(2) + (miles ? ' miles' : ' km') : null,
+                    b ? 'bogey ' + Math.floor(b / 60) + ':' + String(Math.round(b % 60)).padStart(2, '0') : null].filter(Boolean).join(' \u00b7 ') || '\u2014');
+            }).join('') + '</div>' : '<p class="muted">No stages in the list.</p>';
+            return;
+        }
+        $('savedBody').innerHTML = SHOWN.map(function (g) {
+            var rows = g[1].filter(function (f) { return s[f[0]] !== undefined && s[f[0]] !== null && s[f[0]] !== ''; }).map(function (f) {
+                var v = s[f[0]];
+                return fact(f[1], v === true ? 'Yes' : v === false ? 'No' : Array.isArray(v) ? (v.length ? v.length + ', custom' : 'Stock') : (f[2] && f[2][v]) || v);
+            });
+            return rows.length ? '<h2 style="margin-top:16px">' + g[0] + '</h2><div class="facts">' + rows.join('') + '</div>' : '';
+        }).join('');
     }
 
     // ------------------------------------------------------------------ the tabs
@@ -95,7 +140,8 @@
         document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== pane; });
         $('offline').hidden = true;
         clearInterval(timer);
-        if (tab === 'status') { status(); timer = setInterval(status, 5000); }
+        $('saved').hidden = true;
+        if (tab === 'status') { status(); timer = setInterval(function () { if (!ASKING && !document.hidden) status(); }, 5000); }
         else if (PAGES[tab]) page(PAGES[tab]);
         else if (tab === 'stages') stages();
         else if (tab === 'admin') admin();
@@ -108,8 +154,10 @@
     // ---- Status: the controller's own screen's data
     async function status() {
         var h;
+        ASKING = true;                  // one question at a time: a slow car isn't asked again until it has answered
         try { h = await relayJson({path: '/api/home'}); }
         catch (e) { if (!failed(e)) $('facts').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
+        finally { ASKING = false; }
         HOME = h;
         offline(false);
         document.querySelector('[data-pane="status"]').hidden = TAB !== 'status';
@@ -155,7 +203,7 @@
     });
 
     // ---- Settings, Set-up, Apps: the controller's own page, sandboxed
-    var fonts = {};
+    var fonts = {}, scripts = {};       // kept while this page is open, so a tab opened again asks the car for less
     var SHIM = function (pagePath) {
         return '<script>(function(){var n=0,w={},P=' + JSON.stringify(pagePath) + ';' +
             'function abs(u){return new URL(u,"https://controller"+P);}' +
@@ -175,31 +223,38 @@
     async function page(path) {
         $('frameNote').textContent = 'The controller\u2019s own pages, from the car, live. Changes take effect straight away.';
         $('frame').srcdoc = '<body style="background:#000;color:#A47318;font:18px sans-serif;padding:24px">Loading from the car\u2026</body>';
-        var r;
+        var r, tab = TAB, car = CAR;
         try { r = await relay({path: path}); }
         catch (e) { if (!failed(e)) $('frame').srcdoc = '<body style="background:#000;color:#FF4A3D;font:18px sans-serif;padding:24px">' + esc(e.message) + '</body>'; return; }
+        if (tab !== TAB || car !== CAR) return;         // another tab was opened meanwhile
         offline(false);
         document.querySelector('[data-pane="frame"]').hidden = false;
         var html = r.data || '';
         // the page's own scripts and fonts come from the controller too: put them in the page
         var srcs = [];
         html.replace(/<script\s+src="([^"]+)"[^>]*><\/script>/g, function (m, src) { srcs.push(src); return m; });
-        for (var i = 0; i < srcs.length; i++) {
-            try {
-                var s = await relay({path: new URL(srcs[i], 'https://controller' + path).pathname});
-                if (s.status === 200) html = html.split('<script src="' + srcs[i] + '"></script>').join('<script>' + String(s.data).replace(/<\/script/gi, '<\\/script') + '<\/script>');
-            } catch (e) { /* without it */ }
-        }
+        await Promise.all(srcs.map(async function (src) {
+            var key = car + ' ' + src;
+            for (var n = 0; n < 2 && !scripts[key]; n++) {          // the page doesn't work without it: asked for twice
+                try {
+                    var s = await relay({path: new URL(src, 'https://controller' + path).pathname});
+                    if (s.status === 200) scripts[key] = String(s.data).replace(/<\/script/gi, '<\\/script');
+                } catch (e) { /* again, or without it */ }
+            }
+        }));
+        srcs.forEach(function (src) {
+            if (scripts[car + ' ' + src]) html = html.split('<script src="' + src + '"></script>').join('<script>' + scripts[car + ' ' + src] + '<\/script>');
+        });
         var fl = [];
         html.replace(/url\((['"]?)(\/?fonts\/[^)'"]+\.woff2)\1\)/g, function (m, q, u) { fl.push(u); return m; });
-        for (var k = 0; k < fl.length; k++) {
-            var u = fl[k];
+        await Promise.all(fl.map(async function (u) {
             if (!fonts[u]) {
                 try { var f = await relay({path: new URL(u, 'https://controller' + path).pathname}); if (f.status === 200 && f.b64) fonts[u] = 'data:font/woff2;base64,' + f.data; }
                 catch (e) { /* the fallback font */ }
             }
-            if (fonts[u]) html = html.split(u).join(fonts[u]);
-        }
+        }));
+        fl.forEach(function (u) { if (fonts[u]) html = html.split(u).join(fonts[u]); });
+        if (tab !== TAB || car !== CAR) return;
         html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + SHIM(path); }) : SHIM(path) + html;
         $('frame').srcdoc = html;
     }

@@ -1,5 +1,20 @@
 # RallyDash Cloud: changelog
 
+## 1.46.0
+
+**Manage controller is steadier, and shows the settings while the car is off** (with RallyDash Android 2.19.0).
+
+- **The car is off, or has no signal:** the Settings, Set-up and Stage list tabs show the settings and stages as last
+  saved to AWS, with the date. The controller has always saved them there soon after each change, for a replacement
+  phone; now its owner can see them too. They're to look at: changing them needs the car connected. Passwords and
+  server addresses are left out, and nobody but the car's owner can see them.
+- **Fewer failures:** a question lost while the car's connection was dropping is asked once more after 4 seconds, not
+  given up on after 10. A change is never sent twice. The page asks one question at a time, keeps the pages' scripts
+  and fonts while it's open, and fetches them together.
+
+Deploy: `deploy.ps1 -Steps site,tracker,check`. Works with older controllers; 2.19.0 is needed for most of the
+steadiness.
+
 ## 1.45.1
 
 - **Manage controller says who is connected now**, not just how many devices have ever been paired: *2 connected now,

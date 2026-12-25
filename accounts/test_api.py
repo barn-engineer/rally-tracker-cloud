@@ -567,7 +567,37 @@ with mock_aws():
                      ({"port": "camera"}, "port"), ({"query": "q" * 501}, "Query too long")):
         st, j = call(alice, "POST /api/manage/request", dict({"vehicle_id": fiesta, "path": "/api/home"}, **bad))
         check(st in (400, 413) and why in j["message"], "refused: %s" % bad)
+    # a question lost on the way is asked once more; a change never is (1.46.0)
+    M.AGAIN_S = 0.2
+    class Lossy(FakeIot):
+        n = 0
+        def publish(self, topic, qos, payload):
+            Lossy.n += 1
+            if Lossy.n == 1:
+                sent.append((topic, json.loads(payload)))
+                return
+            FakeIot.publish(self, topic, qos, payload)
+    M._iot = Lossy()
+    FakeIot.answer = (200, "application/json", "{}")
+    st, j = call(alice, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/home"})
+    check(st == 200 and Lossy.n == 2 and sent[-1][1]["id"] != sent[-2][1]["id"], "a lost question is asked again, and answered")
+    Lossy.n = 0
+    st, j = call(alice, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/settings", "method": "POST", "body": {"units": "km"}})
+    check(st == 504 and Lossy.n == 1, "a change is never sent twice")
+    M._iot = FakeIot()
+    # the settings saved to AWS, for when the car is off
+    st, j = call(alice, "POST /api/manage/saved", {"vehicle_id": fiesta})
+    check(st == 200 and j["saved_ms"] is None, "saved settings: none that can be read yet: %s" % j)
+    A.s3.put_object(Bucket=A.LOG_BUCKET, Key="backups/%s/latest.json" % fiesta, Body=json.dumps({"version": 1, "saved_ms": 1798228666633, "app": "2.18.1",
+        "settings": {"units": "miles", "theme": "night", "wifi_ssid": "Car 51", "wifi_password": "hush", "cred_host": "x.example.com", "admin_pin": "123456",
+                     "video_url": "rtsp://me:pw@my.server/cam", "register_url": "https://r"}, "stages": [{"name": "SS1", "len_m": 5200}], "layouts": [{}],
+        "remote": [{"key": "abc"}]}).encode())
+    st, j = call(alice, "POST /api/manage/saved", {"vehicle_id": fiesta})
+    check(st == 200 and j["settings"] == {"units": "miles", "theme": "night", "wifi_ssid": "Car 51", "video_url": "set"} and j["saved_ms"] == 1798228666633
+          and j["stages"][0]["name"] == "SS1" and "remote" not in j, "saved settings: shown without passwords or addresses: %s" % j)
     zed = user("zed@example.com")
+    st, j = call(zed, "POST /api/manage/saved", {"vehicle_id": fiesta})
+    check(st == 404, "someone else's saved settings: no (%s %s)" % (st, j))
     st, j = call(zed, "POST /api/manage/request", {"vehicle_id": fiesta, "path": "/api/home"})
     check(st == 404, "someone else's car: no (%s %s)" % (st, j))
     st, j = call(zed, "POST /api/manage/status", {"vehicle_id": fiesta})

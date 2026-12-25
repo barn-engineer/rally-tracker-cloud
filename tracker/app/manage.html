@@ -101,6 +101,13 @@ table.st td.act button { background: none; border: 1px solid var(--rule); border
     <button type="button" class="btn" id="retry">Try now</button>
   </div>
 
+  <!-- 1.46.0: while the car is off: its settings as last saved to AWS, to look at -->
+  <div class="card" id="saved" hidden>
+    <h2>Settings saved from the car</h2>
+    <p class="muted note" id="savedWhen"></p>
+    <div id="savedBody"></div>
+  </div>
+
   <section data-pane="status" hidden>
     <div class="card"><h2>The controller</h2><div class="facts" id="facts"></div></div>
     <div class="card" id="locCard" hidden>
@@ -167,7 +174,7 @@ table.st td.act button { background: none; border: 1px solid var(--rule); border
 
 <script src="./js/setglobal.js?v=19"></script>
 <script src="./js/rdauth.js?v=1"></script>
-<script src="./js/manage.js?v=5"></script>
+<script src="./js/manage.js?v=6"></script>
 <script src="./js/rdnav.js?v=9"></script>
 </body>
 </html>
