@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage analysis: RallyDash</title>
+<meta name="description" content="Coming soon to RallyDash: every stage's engine, GPS and motion data laid out against distance, linked to the map, with suggestions to try next time.">
+<meta name="theme-color" content="#0b0906">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0906}
+a{color:#ffb21a}a:hover{color:#ffd27a}
+[hidden]{display:none !important}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.fill{background:#ffb21a;color:#1a1203}.btn.fill:hover{background:#ffc547;color:#1a1203}
+.btn.line{border:1px solid #5a4416;color:#ffb21a}.btn.line:hover{border-color:#ffb21a}
+.big{min-height:52px;padding:0 26px;font-size:17px;border-radius:10px}
+img{display:block;max-width:100%}
+@media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
+</style>
+</head>
+<body>
+<div style="background: #0b0906; color: #f1e6cf; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
+
+<header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+  <a href="/" style="font: 700 28px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em; color: #f1e6cf; text-decoration: none">Rally<span style="color: #ffb21a">Dash</span></a>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; font-size: 15px; font-weight: 500">
+    <a href="/" style="color: #d9cbb0; text-decoration: none">Features</a>
+    <a href="/how-it-works.html" style="color: #d9cbb0; text-decoration: none">How it works</a>
+    <a href="/analysis.html" aria-current="page" style="color: #ffb21a; text-decoration: none">Analysis</a>
+    <a href="/contact.html" style="color: #d9cbb0; text-decoration: none">Contact</a>
+  </nav>
+  <div class="acts" data-out>
+    <a href="/" class="btn line" data-signin>Sign in</a>
+    <a href="/" class="btn fill" data-signup>Sign up</a>
+  </div>
+  <div class="acts" data-in hidden>
+    <a href="/" data-account style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Your account</a>
+    <a href="/" data-signout style="color: #d9cbb0; text-decoration: none; font-size: 15px; font-weight: 500">Sign out</a>
+    <a href="/map/" class="btn fill">Live map</a>
+  </div>
+</header>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 40px">
+  <p style="margin: 0 0 14px; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #ffb21a">Stage analysis &middot; Coming soon</p>
+  <h1 style="margin: 0; font: 700 68px/0.98 'Barlow Condensed', sans-serif; color: #fff4dc; max-width: 900px">Know where the time went</h1>
+  <p style="margin: 20px 0 0; font-size: 20px; color: #d9cbb0; max-width: 720px">RallyDash already records the engine, the GPS and the car's motion on every run. Stage analysis will show you what happened, and what to try next time.</p>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Stage traces</p>
+    <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">From traces to answers</h2>
+    <p style="margin: 16px 0 0; color: #d9cbb0">Speed, engine speed, throttle, air-fuel and g-forces, laid out against distance and linked to the map. Move along a trace and the map shows you the place: every braking point, every lift, every crest where the car went light.</p>
+  </div>
+  <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
+    <img src="/about/img/analysis-traces.png?v=1" alt="Stage analysis: a map of the stage coloured by speed beside traces of speed, rpm, throttle and braking g against distance, with a cursor linking the two. Made-up data" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">An illustration, drawn from made-up data.</figcaption>
+  </figure>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+  <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
+    <img src="/about/img/analysis-gg.png?v=1" alt="A g-g diagram: braking, cornering and acceleration forces for two runs of the same stage, showing how much of the car's grip was used. Made-up data" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">An illustration, drawn from made-up data.</figcaption>
+  </figure>
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Grip, used</p>
+    <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">How much of the car's grip you use</h2>
+    <p style="margin: 16px 0 0; color: #d9cbb0">A g-g diagram for every stage: braking, turning and accelerating, and how you blend them. Gaps between braking and cornering mean one stops before the other starts. A fuller shape means you carry some brake into the corner.</p>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+  <div style="flex: 1 1 380px; min-width: 0">
+    <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">The road, measured</p>
+    <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Rough, smooth, and in the air</h2>
+    <p style="margin: 16px 0 0; color: #d9cbb0">Roughness, jumps, time in the air and landing g, coloured on the map from the car's motion. See where the road broke up on the second loop, and which landings were the hard ones.</p>
+  </div>
+  <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
+    <img src="/about/img/analysis-road.png?v=1" alt="A road roughness map: the stage line coloured from smooth to rough, with jumps marked by airtime and landing g. Made-up data" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
+    <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">An illustration, drawn from made-up data.</figcaption>
+  </figure>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Run against run</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Two loops of the same stage, or this year against last. The runs are lined up by distance, with a trace of time gained and lost.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Setup that's tested</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Log your damper clicks, pressures and gearing. When you change something, see what changed in the data, not just how it felt.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Engine health</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Full-throttle air-fuel and temperatures, picked out on the stage, so a problem can show up in the data before it shows up in the results.</p>
+  </div>
+</section>
+
+<section style="background: #110d07; border-top: 1px solid #241b0c; border-bottom: 1px solid #241b0c; margin-top: 56px">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 32px">
+    <h2 style="margin: 0; font: 700 48px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Suggestions, with the evidence</h2>
+    <p style="margin: 14px 0 32px; max-width: 720px; color: #d9cbb0; font-size: 19px">Each one will point to the stretch of road it came from. They're things to try and test, not instructions: you know the road and the car. These are examples, not from a real stage.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #fff4dc">Coasting for 2.4 s before the junction at 4.1 km</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Brake later and firmer, or stay on the throttle longer.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #fff4dc">Throttle lifted mid-corner at 6.8 km</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Entry speed was too high: slower in, faster out.</p>
+  </div>
+  <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
+    <h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #fff4dc">Hard landings on 2 of 4 jumps (peak 4.1 g at 5.7 km)</h3>
+    <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Check ride height and bump travel.</p>
+  </div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px; text-align: center">
+  <h2 style="margin: 0; font: 700 54px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Coming soon</h2>
+  <p style="margin: 16px auto 0; max-width: 620px; color: #d9cbb0; font-size: 19px">Stage analysis will be a service for each car, used with Data logging. We'll give the price when it's ready.</p>
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px">
+    <a href="/" class="btn fill big" data-signup data-out>Create an account</a>
+    <a href="/map/" class="btn fill big" data-in hidden>Open the live map</a>
+    <a href="/contact.html" class="btn line big">Ask us about it</a>
+  </div>
+</section>
+
+<footer style="border-top: 1px solid #241b0c">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
+    <span>RallyDash</span>
+    <a href="/map/" style="color: #a8977a">Live map</a>
+    <a href="/how-it-works.html" style="color: #a8977a">How it works</a>
+    <a href="/contact.html" style="color: #a8977a">Contact us</a>
+    <a href="/" data-account style="color: #a8977a">Your account</a>
+  </div>
+</footer>
+</div>
+<script src="/js/setglobal.js?v=19"></script>
+<script src="/js/rdauth.js?v=1"></script>
+<script src="/js/site.js?v=3"></script>
+</body>
+</html>

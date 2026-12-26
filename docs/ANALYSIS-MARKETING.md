@@ -1,11 +1,12 @@
 # RallyDash Analysis: marketing text
 
 Written to match the existing rally-tracker.co.uk pages: the same voice, British spelling, and plain claims.
-The images in `img/` are **illustrations made from synthetic data**. Replace them with real screenshots once the
+The images are **illustrations made from synthetic data**, drawn by `illustrations/make.py`. Replace them with real screenshots once the
 analysis page exists.
 
 > **Before it's live:** use the "Coming soon" lines, and don't describe a feature as available until it's
-> deployed. The debrief needs the owner's go-ahead (spec C8), so leave it out until then.
+> deployed. 1.47.0 put a "Coming soon" version on the site: `/analysis.html`, and a section each on the home page and
+> How it works. The debrief needs the owner's go-ahead (spec C8), so leave it out until then.
 
 ---
 
@@ -19,7 +20,7 @@ Eyebrow (small amber line above): **Stage analysis**
 
 ## Sub-heading
 
-RallyDash already records every stage: the engine, the GPS and the car's motion, a hundred times a second. Now it
+RallyDash already records every stage: the engine, the GPS and the car's motion. Now it
 shows you what happened, and what to try next time.
 
 ## Home page section (about 100 words)
@@ -85,6 +86,8 @@ things to try at the next event, each with the evidence behind it. *Written by A
 
 ## Claims to avoid
 
+- Don't say everything is recorded a hundred times a second. Only the motion sensors are; the engine is about 10 times a
+  second, and the GPS depends on the phone or receiver.
 - Don't say "AI coach" or "makes you faster". Say "shows where the time went" and "suggestions to try".
 - Don't claim misfire detection from vibration: that's still an experiment (spec §5).
 - Don't compare RallyDash with AiM or other brands by name on the site.

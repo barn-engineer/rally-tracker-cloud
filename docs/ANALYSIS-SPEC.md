@@ -3,7 +3,9 @@
 **For:** Claude Code, working on `rallydash-cloud` (most of the work) and `rallydash-android` (small changes).
 **Owner:** Mike. Read both `CLAUDE.md` files first. Their rules apply: a new version and changelog entry for every
 change, one change at a time, cloud first when both sides change, and ask before deploying or publishing.
-**Status:** proposal, written 25 Dec 2026. Items marked **(owner)** need the owner's decision before building.
+**Status:** written 25 Dec 2026; the owner's decisions added 26 Dec 2026 (section 7). The recording side (section 3) is
+built, in Android 2.20.0. **The cloud side waits for a real drive recorded by the app**: most of it depends on limits
+that have to come from real logs. Items marked **(owner)** below are answered in section 7, unless it says otherwise.
 
 Start a session with both repositories:
 
@@ -12,7 +14,7 @@ cd C:\Users\mike\code\rallydash-cloud
 claude --add-dir ..\rallydash-android
 ```
 
-Put this file in both repositories as `docs/ANALYSIS-SPEC.md`, and keep the two copies the same.
+This is the only copy: specs that cover both projects live here, in rallydash-cloud.
 
 ---
 
@@ -67,10 +69,14 @@ Build on these; don't duplicate them.
 - No secrets in the repository.
 - `clear-test-data` keeps car "1" and touches only `veh-*`.
 
-## 3. Android changes (rallydash-android, 2.18.0)
+## 3. Android changes (rallydash-android, 2.20.0: built)
 
-Small. Do them first, but they only need to reach the cars before the cloud **uses** them. The cloud side must
-still work without them (see C2, stage detection from GPS).
+A1 and A2 are done. A3 needs the owner's phone. The cloud side must still work without them (see C2, stage detection
+from GPS).
+
+As built: `t_ms` in the stage log is on the phone's clock, as in the other logs, and is when the thing happened. A stage
+armed before the run began, or already running when a new run begins, is written at the start of the new run's log, so
+a start can be earlier than the run's first row, and the same start can be in two runs.
 
 - **A1. Stage marks in the logs.** Write `stage-<run>.csv` alongside the other logs. One row per change of stage
   state: `time,t_ms,event,stage_name,len_m,elapsed_s,dist_m`. `event` is one of: armed, start, finish, cleared,
@@ -86,7 +92,11 @@ still work without them (see C2, stage detection from GPS).
 
 ## 4. Cloud changes (rallydash-cloud)
 
-### C1. Processing pipeline (1.45.0)
+Two things in today's code to allow for:
+- Give the analysis its own schedule: the accounts function treats every scheduled event as "charge the renewals".
+- Cancelling: ending Tracking stops Data logging, but wouldn't reach Analysis, which is one step further on.
+
+### C1. Processing pipeline
 
 - **A new Lambda, `rallydash-analysis`**, in Python 3.12, standard library only if possible (as the existing
   Lambdas are). A stage of about 10 minutes at 100 Hz is about 60,000 motion rows, which plain Python handles in a
@@ -105,8 +115,8 @@ still work without them (see C2, stage detection from GPS).
   4. Split into stages (C2).
   5. Compute per-stage metrics (C3) and events (reusing `MotionEvents`' definitions).
   6. Write the results (C4).
-- **Output:** private keys under `analysis/<thing>/<run>/` in the logs bucket, or in a separate bucket
-  **(owner)**:
+- **Output:** private keys under `analysis/<thing>/<run>/` in the logs bucket, deleted
+  after 1 year (keep the bucket's other rules):
   - `run.json`: the run's summary and list of stages.
   - `stage-<n>.json`: the detailed data for one stage, with traces decimated for the browser (about 10 Hz along
     distance) and full-rate windows around events.
@@ -123,7 +133,7 @@ still work without them (see C2, stage detection from GPS).
    more, and ends when it slows to a stop after a sustained competitive section (thresholds to be set from real
    logs). Label these "Stage (detected)".
 3. **The owner can rename stages, merge them, split them, or mark a segment as "not a stage"** on the page.
-   Store these edits in DynamoDB (the existing `RallyAccounts` table pattern, or a new table **(owner)**) so
+   Store these edits in DynamoDB (a new table, `RallyAnalysis`) so
    reprocessing keeps them.
 
 ### C3. Metrics for each stage
@@ -138,7 +148,7 @@ still work without them (see C2, stage detection from GPS).
 - At full throttle: minimum, mean and maximum AFR, with the time against target.
 - Peak coolant and IAT, and minimum battery voltage.
 - Possible engine faults: AFR at full throttle running lean while rpm stalls, plus the misfire signature seen on
-  car 51 at Preston (see §8).
+  car 1 at Preston (see §8).
 
 ### C4. API and access
 
@@ -148,15 +158,15 @@ still work without them (see C2, stage detection from GPS).
   - `GET /api/analysis/stage?…`: returns a **pre-signed URL** to the stage JSON, not the data itself.
   - `POST /api/analysis/stage-edit`
   - the setup routes (C7).
-- **Access: only the account that owns the car**, plus anyone the owner has shared the car with through the
-  existing sharing rules. **The admin gets no access to analysis data**: the same rule as tracking data. Write a
+- **Access: only the account that owns the car.** No sharing for now, and nothing on the public link; keep the check in
+  one function so that sharing can be added. **The admin gets no access to analysis data**: the same rule as tracking data. Write a
   test that proves the admin is refused.
-- Plan or tier: which plan includes analysis **(owner)**. Until decided, show it to every account with a car, and
-  keep the check in one function so it's easy to change.
+- It's a new paid service for each car, which needs Data logging. The owner sets the price. Don't put it on sale until
+  the page works on real data.
 
-### C5. The analysis page (1.46.0)
+### C5. The analysis page
 
-- `tracker/app/analysis.html` with its own `js/analysis.js`, styled like the rest of the tracker (`css/dash.css`).
+- `tracker/app/stages.html` (`analysis.html` is the marketing page, since 1.47.0) with its own `js/analysis.js`, styled like the rest of the tracker (`css/dash.css`).
   Add links from the Control Centre, the map's car panel and replay.
 - **Layout:**
   1. Run and stage picker.
@@ -167,7 +177,7 @@ still work without them (see C2, stage detection from GPS).
   5. A g-g diagram. Points coloured by speed; the 95 % envelope drawn; click a point to jump the cursor there.
   6. Histograms (rpm by gear, throttle, AFR at full throttle).
   7. The findings list (C6). Clicking a finding moves the cursor and highlights the stretch.
-- **Comparison mode (1.48.0):** choose a second run of the same road. Project both onto the reference run's line
+- **Comparison mode:** choose a second run of the same road. Project both onto the reference run's line
   to get distance along the route, then draw both traces and a delta-time trace (+ time lost / − time gained).
   Offer runs whose GPS lines overlap by 80 % or more. A reversed stage isn't the same road for comparison; say so
   rather than compare it.
@@ -176,7 +186,7 @@ still work without them (see C2, stage detection from GPS).
   cdnjs/jsdelivr and pin the version.
 - Check the page in a headless browser with the API faked, as the other pages are.
 
-### C6. Rules engine: findings (1.47.0)
+### C6. Rules engine: findings
 
 `accounts/analysis_rules.py` (or inside the analysis Lambda). Each rule is a function over the stage data that
 returns zero or more findings:
@@ -214,7 +224,7 @@ returns zero or more findings:
 - Every finding needs evidence the page can show. A rule that can't point to a stretch of road doesn't ship.
 - Label findings as suggestions to try, not instructions.
 
-### C7. Setup log and test loop (1.47.0, with C6)
+### C7. Setup log and test loop (with C6)
 
 - A **"Car setup"** page on the account site (`manage.html` area) for each car. Each entry has a date it applies
   from and holds:
@@ -229,7 +239,7 @@ returns zero or more findings:
 - **Test loop:** when two runs of the same road have different setups, the comparison shows what changed in the
   setup next to what changed in the data (roughness, landing g, corner g, time).
 
-### C8. Debrief by Claude (optional, 1.49.0 or later, **(owner)**)
+### C8. Debrief by Claude (optional, later, **(owner)**)
 
 - Opt-in per account. The input is `run.json`, `findings.json` and the setup entry, **never raw logs**. The output
   is three things to try at the next event, each citing its finding.
@@ -252,12 +262,14 @@ returns zero or more findings:
 
 | Version | Repository | Content |
 |---|---|---|
-| 2.18.0 | android | A1 stage marks, A2 mounted column, tests (A3 is a device check) |
-| 1.45.0 | cloud | C1 pipeline, C2 stages, C3 metrics, C4 API (read-only), tests |
-| 1.46.0 | cloud | C5 analysis page (single run) |
-| 1.47.0 | cloud | C6 rules engine and C7 setup log |
-| 1.48.0 | cloud | Comparison mode |
-| 1.49.0 | cloud | C8 debrief (if the owner approves) |
+| 2.20.0 | android | A1 stage marks, A2 mounted column, tests (A3 is a device check). **Built** |
+| 1.47.0 | cloud | This spec brought up to date, and the "Coming soon" marketing pages. **Built** |
+| - | - | *Wait for a real drive recorded by the app* |
+| next free | cloud | C1 pipeline, C2 stages, C3 metrics, C4 API (read-only), tests |
+| next free | cloud | C5 analysis page (single run) |
+| next free | cloud | C6 rules engine and C7 setup log |
+| next free | cloud | Comparison mode |
+| next free | cloud | C8 debrief (if the owner approves) |
 
 Each version:
 - gets a changelog entry with its `Deploy:` line;
@@ -267,18 +279,26 @@ Each version:
 
 If a version proves too big, split it and use the next version number. Never reuse a number.
 
-## 7. Questions for the owner (ask at the start)
+## 7. The owner's decisions (26 Dec 2026)
 
-1. Which plan includes analysis, and should the debrief cost extra?
-2. Where do analysis results go: the logs bucket under `analysis/`, or a new bucket? How long are they kept?
-3. A new DynamoDB table for stage edits and setup entries, or the existing `RallyAccounts` table?
-4. The power band for car 51 (the Micra), and coolant limits for the warning rule.
-5. A real log of a stage to build and test with. Car 51 at Preston is ideal: it has the misfire.
-6. Can a car's analysis be shared with someone else, such as a co-driver on another account, or an engineer?
+1. **Plan:** a new paid service for each car, which needs Data logging. Its price is still to be set. Whether the
+   debrief costs extra is to be decided later.
+2. **Results:** in the logs bucket under `analysis/`, deleted after 1 year. They can be made again from the raw logs.
+3. **Stage edits and setup entries:** a new table, `RallyAnalysis`. These are kept.
+4. **The Micra's limits:** coolant 105 °C for the warning rule. The power band isn't set, so leave that figure out until
+   it is.
+5. **A real log:** none for some time. The Preston data is from car 1, recorded by the Raspberry Pi and not the app (see
+   section 8). There is no real car 51.
+6. **Sharing:** the car's owner only, for now.
 
-## 8. Reference: car 51 at Preston (Dec 2026)
+## 8. Reference: car 1 at Preston (Dec 2026)
 
-Real data worth testing with:
+Recorded by the Raspberry Pi set-up, not the app. The Pi didn't upload log files: it sent each GPS fix, with the raw
+engine reply, to the tracker, so the run should be in the tracker's table under car 1 (not checked yet). It had **no
+motion sensors**, so it can help with distance, speed, finding stages and the misfire, but not with g-forces, jumps or
+roughness.
+
+What was seen:
 - A sudden misfire on cylinder 3 at about 00:40.
 - The "lean" AFR readings after that were a **symptom** of the misfire, not its cause.
 - Before it, the full-throttle AFR was 12.6–13.4 against a 13.6 target.

@@ -1,5 +1,23 @@
 # RallyDash Cloud: changelog
 
+## 1.47.0
+
+**Stage analysis: the website says it's coming, and the plan is settled** (with RallyDash Android 2.20.0). No analysis
+runs yet: it waits for a real drive to set its limits from.
+
+- **A new page, https://rally-tracker.co.uk/analysis.html**, a section on the home page and one on How it works, all
+  marked *Coming soon*. It's linked from the marketing pages' header and footer. No price is given.
+- **The three pictures are illustrations from a made-up stage**, and each says so. They're drawn by
+  `docs/illustrations/make.py`, and are to be replaced with real screenshots.
+- **The spec has your decisions** (`docs/ANALYSIS-SPEC.md`): a paid service for each car that needs Data logging, results
+  kept for 1 year, seen only by the car's owner, and a 105 °C coolant limit for the Micra. The Preston data is corrected
+  to car 1, recorded by the Pi.
+- **What the car sends** (Android 2.20.0): each run in the log bucket also has a stage log, `stage-0001.csv.gz`, and the
+  motion log has a new last column, `mounted`. Nothing in AWS has to change to take them.
+- The deploy's checks cover the new page.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. It doesn't matter whether this or the apps go first.
+
 ## 1.46.0
 
 **Manage controller is steadier, and shows the settings while the car is off** (with RallyDash Android 2.19.0).

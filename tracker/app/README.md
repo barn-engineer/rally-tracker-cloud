@@ -104,6 +104,7 @@ Words in capitals that start with `YOUR_` (for example `YOUR_ELASTIC_IP`) are pl
 index.html                 the site's home: the marketing page, with Sign in and Sign up (1.41.0). It also finishes
                            sign-in (the sign-in page comes back to "/") and sends old map links on to /map/
 how-it-works.html          the marketing pages' "How it works"
+analysis.html              the marketing page for stage analysis, "Coming soon" (1.47.0)
 contact.html               Contact us (1.42.0): a form, sent to <rd_api_base>/contact and from there by email (SNS)
 map/index.html             the map (map, toolbar, dashboard, replay panel), at /map/ since 1.41.0; its <base href="/">
                            keeps its css/, js/ and links at the site's root, as before

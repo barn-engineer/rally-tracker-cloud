@@ -211,6 +211,7 @@ try {
             @{ n = "Sign-in page (answers)"; u = "https://auth.rally-tracker.co.uk/oauth2/userInfo"; any = $true },
             @{ n = "Marketing pages (the site's home)"; u = "https://rally-tracker.co.uk/"; ok = "data-signup" },
             @{ n = "How it works";  u = "https://rally-tracker.co.uk/how-it-works.html"; ok = "RallyDash" },
+            @{ n = "Stage analysis"; u = "https://rally-tracker.co.uk/analysis.html";   ok = "Coming soon" },
             @{ n = "Contact us";    u = "https://rally-tracker.co.uk/contact.html";      ok = "cfText" },
             @{ n = "Rally Tracker (the map)"; u = "https://rally-tracker.co.uk/map/";    ok = "rdauth.js" },
             @{ n = "Tracker data, signed out (should refuse)"; u = "https://account.rally-tracker.co.uk/api/track/vehicles"; code = 401 })
