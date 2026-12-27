@@ -288,7 +288,7 @@ If a version proves too big, split it and use the next version number. Never reu
 4. **The Micra's limits:** coolant 105 °C for the warning rule. The power band isn't set, so leave that figure out until
    it is.
 5. **A real log:** none for some time. The Preston data is from car 1, recorded by the Raspberry Pi and not the app (see
-   section 8). There is no real car 51.
+   section 8). The car 51 and car 57 pictures on the home page are drawn from real tracking data.
 6. **Sharing:** the car's owner only, for now.
 
 ## 8. Reference: car 1 at Preston (Dec 2026)

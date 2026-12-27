@@ -1,5 +1,15 @@
 # RallyDash Cloud: changelog
 
+## 1.47.2
+
+- **How it works describes the set-up link as it is now:** one for each car, on My cars, which installs the app and
+  registers the phone. It described the account-wide install link, which went in 1.20.0. Its old picture is off the page.
+- **The website deploy should no longer hang after "Files in place"** when it's run without a window of its own: `ssh` was
+  waiting for typing that never came.
+- The analysis spec says that the home page's car 51 and car 57 pictures are from real tracking data.
+
+Deploy: `deploy.ps1 -Steps tracker,check`.
+
 ## 1.47.1
 
 **Two corrections to the website.**

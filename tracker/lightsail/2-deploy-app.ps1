@@ -86,7 +86,8 @@ echo 'Files in place.'
 Write-Host "Copying the app to $ip ..."
 & scp @SshOpts $tgz $remote $setup "${target}:/tmp/"
 if ($LASTEXITCODE -ne 0) { throw "Copying to the server failed (is the instance running, and port 22 open?)." }
-& ssh @SshOpts $target "bash /tmp/rt-deploy.sh"
+# -n: nothing to type to it. Without it, run with no window of its own, ssh waited for ever after the last line (1.47.2).
+& ssh -n @SshOpts $target "bash /tmp/rt-deploy.sh"
 if ($LASTEXITCODE -ne 0) { throw "Installing the files on the server failed." }
 Remove-Item $tgz, $remote, $setup -ErrorAction SilentlyContinue
 
