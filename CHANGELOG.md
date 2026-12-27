@@ -1,5 +1,15 @@
 # RallyDash Cloud: changelog
 
+## 1.47.1
+
+**Two corrections to the website.**
+
+- **How it works** said new accounts are checked and approved, usually within a day. They've been approved straight away
+  since 1.21.0, so it now says the account is ready as soon as the email address is confirmed.
+- **The home page's prices** left out **Pacenotes** (£4 a month, with the Trip meter). It's there now.
+
+Deploy: `deploy.ps1 -Steps tracker,check`.
+
 ## 1.47.0
 
 **Stage analysis: the website says it's coming, and the plan is settled** (with RallyDash Android 2.20.0). No analysis
