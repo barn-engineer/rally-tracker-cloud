@@ -86,8 +86,9 @@ echo 'Files in place.'
 Write-Host "Copying the app to $ip ..."
 & scp @SshOpts $tgz $remote $setup "${target}:/tmp/"
 if ($LASTEXITCODE -ne 0) { throw "Copying to the server failed (is the instance running, and port 22 open?)." }
-# -n: nothing to type to it. Without it, run with no window of its own, ssh waited for ever after the last line (1.47.2).
-& ssh -n @SshOpts $target "bash /tmp/rt-deploy.sh"
+# The empty line is for Windows' own ssh (7.7): run with no window to read from, it never closes after the last line.
+# ssh's -n doesn't cure it (1.47.3).
+'' | & ssh @SshOpts $target "bash /tmp/rt-deploy.sh"
 if ($LASTEXITCODE -ne 0) { throw "Installing the files on the server failed." }
 Remove-Item $tgz, $remote, $setup -ErrorAction SilentlyContinue
 

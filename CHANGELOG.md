@@ -1,11 +1,19 @@
 # RallyDash Cloud: changelog
 
+## 1.47.3
+
+- **The website deploy closes by itself** when it's run without a window of its own. Windows' own `ssh` (7.7) never closes
+  if it has nothing to read from, so the script now hands it an empty line. The change in 1.47.2 (`ssh -n`) didn't work.
+- Nothing changes on the website.
+
+Deploy: nothing needed. The next `tracker` step uses it.
+
 ## 1.47.2
 
 - **How it works describes the set-up link as it is now:** one for each car, on My cars, which installs the app and
   registers the phone. It described the account-wide install link, which went in 1.20.0. Its old picture is off the page.
-- **The website deploy should no longer hang after "Files in place"** when it's run without a window of its own: `ssh` was
-  waiting for typing that never came.
+- A first try at stopping the website deploy hanging after "Files in place" when it's run without a window of its own.
+  *Correction: it didn't work. 1.47.3 has the fix.*
 - The analysis spec says that the home page's car 51 and car 57 pictures are from real tracking data.
 
 Deploy: `deploy.ps1 -Steps tracker,check`.
