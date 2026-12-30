@@ -1,5 +1,12 @@
 # RallyDash Cloud: changelog
 
+## 1.48.1
+
+**The website says the apps need Android 11 or newer** (it said Android 8), on *How it works*. The apps need it from RallyDash
+Android 2.25.0.
+
+Deploy: `.\deploy.ps1 -Steps tracker`.
+
 ## 1.48.0
 
 - **Pictures of RallyDash in a rally car, on the website.** The home page has a wide one of both tablets, the driver's view
