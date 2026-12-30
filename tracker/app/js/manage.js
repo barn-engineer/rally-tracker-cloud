@@ -91,7 +91,7 @@
     // ------------------------------------------------------------------ while the car is off: its settings from AWS (1.46.0)
     // The controller saves them there soon after each change. They're to look at: a change is made with the car connected.
     var SHOWN = [
-        ['Engine data', [['link', 'Connection', {bluetooth: 'Speeduino over Bluetooth', usb: 'Speeduino over USB', obd: 'OBD-II adapter', sim: 'Speeduino simulator', obd_sim: 'OBD-II simulator', off: 'Off'}],
+        ['Engine data', [['link', 'Connection', {bluetooth: 'Speeduino over Bluetooth', usb: 'Speeduino over USB', obd: 'OBD-II adapter', sim: 'Speeduino simulator', obd_sim: 'OBD-II simulator', can: 'CAN bus', can_sim: 'CAN bus simulator', off: 'Off'}],
             ['coolant_warn', 'Coolant warning (\u00b0C)'], ['coolant_alarm', 'Coolant alarm (\u00b0C)'], ['iat_warn', 'Inlet air warning (\u00b0C)'], ['battery_low', 'Battery low (V)'], ['afr_lean', 'Lean above (AFR)']]],
         ['GPS and motion', [['gps_source', 'GPS', {tablet: 'The controller\u2019s own', bluetooth: 'Bluetooth', usb: 'USB', sim: 'Simulated'}], ['motion', 'Motion sensors']]],
         ['Dashboard', [['theme', 'Theme'], ['speed_source', 'Speed from', {gps: 'GPS', vss: 'Speeduino VSS', none: 'Not shown'}], ['speed_unit', 'Speed unit'], ['show_gear', 'Shows the gear'],

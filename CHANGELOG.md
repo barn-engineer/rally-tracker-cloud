@@ -1,5 +1,17 @@
 # RallyDash Cloud: changelog
 
+## 1.48.0
+
+- **Pictures of RallyDash in a rally car, on the website.** The home page has a wide one of both tablets, the driver's view
+  through the wheel, and a close one of the trip meter. How it works has a new part, *In the car*, on the stage and in service.
+  The captions say that the tablets are the customer's own and the mounts are an example.
+- Phones load smaller copies of them, so the pages stay quick.
+- **Manage controller knows the CAN bus setting** in RallyDash Android 2.23.0: it says *CAN bus* when showing a car's saved
+  settings. A CAN car's readings arrive in the same form as an OBD-II car's, so tracking and the Control Centre need no change
+  (the Control Centre calls such a car OBD-II). Its shared dash layouts go under `layouts/can/`.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. It doesn't matter whether this or the apps go first.
+
 ## 1.47.3
 
 - **The website deploy closes by itself** when it's run without a window of its own. Windows' own `ssh` (7.7) never closes
