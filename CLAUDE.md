@@ -58,7 +58,7 @@ SupportEmail) and `lightsail-settings.ps1` (the server, `$SiteHost`, `$RedirectD
 
 Against a simulated AWS (moto): `pip install "moto[iot,dynamodb,cognitoidp,sns]" boto3`, then
 `python registration/test_lambda.py`, `python track/test_track.py`, and **from inside `accounts/`**
-`python test_api.py` (it imports `manage.py` and `contact.py` from its own folder). All pass at 1.45.0. Pages were
+`python test_api.py` (it imports `manage.py` and `contact.py` from its own folder). The analysis page's sums: `node accounts/test_analysis.js`. All pass at 1.45.0. Pages were
 checked in a headless browser with the API faked; a real sign-in can only be checked on the live site.
 
 ## Where this meets rallydash-android
@@ -78,8 +78,10 @@ services and video addresses), and the APK bucket and publishing (`publish-apks.
   5 days, then `.\tracker\lightsail\5-add-domains.ps1 rallytracker.co.uk`.
 - **support@rally-tracker.co.uk** has no mailbox yet. When it does: `deploy.ps1 -Settings` (SupportEmail), the
   site step, and confirm AWS's subscription email.
-- **Stage analysis** (`docs/ANALYSIS-SPEC.md`): the app records what it needs from 2.20.0. The cloud side waits for a real
-  drive; the owner's decisions are in section 7. The site says "Coming soon" with made-up pictures: replace them then.
+- **Stage analysis** (`docs/ANALYSIS-SPEC.md`): the app records what it needs from 2.20.0. A trial page for the admin
+  (`accounts/site/analysis.html`, 1.49.0) works out runs in the browser, from files on the person's own device: keep it so, as the admin
+  mustn't see customers' tracking. Its zip, CSV and forward-direction code is copied from the Android `runs.html`: change both.
+  The paid service waits for real stages with engine data; the owner's decisions are in section 7. The site says "Coming soon" with made-up pictures: replace them then.
 - **Camera recordings** (1.45.0): not deployed or tried with a real camera yet. Later: charging for storage (it's
   counted for each car now), and perhaps MediaMTX recording the live stream (left out: a lower-quality copy).
 - Older backlog: managing a controller while it's offline (settings and stage list), removing the old public data URLs

@@ -1,5 +1,21 @@
 # RallyDash Cloud: changelog
 
+## 1.49.0
+
+**A trial of run analysis, for the admin.** On the account site: Admin, then **Analysis (trial)**. It works on a phone too.
+
+- It opens a run downloaded from a controller (the zip from its Runs page), and shows:
+  - **Bends:** for each one, the speed in, the slowest speed, the braking, whether it carried on after turning in, and the grip used.
+  - **Rough road:** the roughest 50-metre stretches, and the hardest jolts.
+  - **Two runs** of the same road, lined up by place: where the second gained or lost time, and by how much in each bend.
+- **Runs stay on the device you open them on.** Nothing is sent to RallyDash or kept, so the admin still can't see any
+  customer's tracking. The page only opens for an admin with two-factor sign-in. Its files hold no data and aren't secret.
+- It measures only. Advice waits for real stages, as the plan says (`docs/ANALYSIS-SPEC.md`). There's no street map, as the
+  account site doesn't allow pictures from elsewhere, and no engine data yet.
+- **Deploying:** a new step, `pages`, sends only the account site's pages, and changes nothing else.
+
+Deploy: `deploy.ps1 -Steps pages,check`. No change to the apps is needed.
+
 ## 1.48.1
 
 **The website says the apps need Android 11 or newer** (it said Android 8), on *How it works*. The apps need it from RallyDash

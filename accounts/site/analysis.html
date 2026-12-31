@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Analysis (trial) - RallyDash</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="analysis.css?v=1">
+<script src="config.js"></script>
+<script src="rdauth.js"></script>
+<script src="analysis-sums.js?v=1" defer></script>
+<script src="analysis.js?v=1" defer></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/#admin">RallyDash <span>analysis, trial</span></a><nav><a href="/#admin">Admin</a></nav></header>
+<main class="wide">
+<p id="gate" class="small">Checking who's signed in…</p>
+<div id="page" hidden>
+  <div class="card" id="open">
+    <div class="row">
+      <label class="file" id="labA">Open a run<input type="file" id="fileA" multiple accept=".zip,.csv,application/zip,text/csv"></label>
+      <label class="file" id="labB" hidden>Compare with another run<input type="file" id="fileB" multiple accept=".zip,.csv,application/zip,text/csv"></label>
+      <button type="button" id="dropB" hidden>Stop comparing</button>
+    </div>
+    <p class="small" id="names">Choose a zip from the controller's Runs page (or the .csv files from it). It's read on this device: nothing is sent to RallyDash.</p>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+  <div id="result" hidden>
+    <div class="tiles" id="tiles"></div>
+    <p class="small" id="notes"></p>
+    <div class="tabs" role="group" aria-label="What to look at"><button type="button" data-tab="bends">Bends</button><button type="button" data-tab="rough">Rough road</button><button type="button" data-tab="compare">Two runs</button></div>
+    <div class="split">
+      <div class="card">
+        <div class="row between"><b id="mapTitle"></b><button type="button" id="whole" hidden>Whole route</button></div>
+        <canvas id="map" aria-label="The route. Choose a place on it, or in the list"></canvas>
+        <p class="key" id="key"></p>
+      </div>
+      <div class="card" id="side">
+        <div id="detail"></div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>

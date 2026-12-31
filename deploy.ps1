@@ -13,6 +13,8 @@
 #   logs     the log bucket and the role the cars upload through (setup-log-upload.ps1). Only made once: skipped
 #            when the bucket is already there.
 #   library  what the cars may read and write in S3: layouts, events, their own backup and name (setup-layout-library.ps1)
+#   pages    only the account site's pages (accounts\site): no change to sign-in, the functions or the database. Not part of a
+#            full deploy, as the site step sends them too.
 #   site     the account site, sign-in, registration, the tracker's data service (setup-accounts.ps1, which runs
 #            setup-registration.ps1), and the tracker's sign-in client ID written into the tracker's app folder
 #   brand    the sign-in page in RallyDash's look: colours, logo, tab icon (brand-sign-in.ps1; pictures in accounts\brand\)
@@ -41,7 +43,7 @@ $logDir = Join-Path $home2 "logs"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $version = (Select-String -Path (Join-Path $here "CHANGELOG.md") -Pattern '^## (\d+\.\d+\.\d+)' | Select-Object -First 1).Matches[0].Groups[1].Value
 
-$all = @("logs", "library", "site", "brand", "signin", "tracker", "check")
+$all = @("logs", "library", "pages", "site", "brand", "signin", "tracker", "check")
 $want = @($Steps -split "[,\s]+" | Where-Object { $_ } | ForEach-Object { $_.ToLower() })
 $bad = $want | Where-Object { $all -notcontains $_ }
 if ($bad) { throw "Unknown step: $($bad -join ', '). The steps are: $($all -join ', ')." }
@@ -175,6 +177,30 @@ try {
         & (Join-Path $here "setup-accounts.ps1") @p
     }
 
+    Step "pages" "only the account site's pages" {
+        $site = Join-Path $here "accounts\site"
+        $bucket = "rallydash-account-site-$ExpectAccount"
+        # config.js is made by the site step and stays out of Git: without it here, the one that's up there is left alone
+        if (-not (Test-Path (Join-Path $site "index.html"))) { throw "No account site in $site" }
+        $types = @{ ".html" = "text/html; charset=utf-8"; ".js" = "text/javascript; charset=utf-8"; ".css" = "text/css; charset=utf-8"
+                    ".svg" = "image/svg+xml"; ".png" = "image/png"; ".ico" = "image/x-icon" }
+        $ErrorActionPreference = "Continue"
+        # scripts and styles first, so that no page asks for one that isn't there yet
+        foreach ($f in (Get-ChildItem -Path $site -Recurse -File | Where-Object { $_.Name -ne "config.js" } | Sort-Object { $_.Extension -eq ".html" }, Name)) {
+            $t = $types[$f.Extension.ToLower()]
+            if (-not $t) { continue }
+            $key = $f.FullName.Substring($site.Length).TrimStart("\").Replace("\", "/")
+            & aws s3 cp $f.FullName "s3://$bucket/$key" --content-type $t --cache-control "no-cache" --only-show-errors --profile $AwsProfile --region $Region
+            if ($LASTEXITCODE) { throw "Couldn't upload $key" }
+            Write-Host "  $key"
+        }
+        $dist = (& aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='rallydash-account'].Id | [0]" --output text --profile $AwsProfile)
+        if ($LASTEXITCODE -or -not $dist -or $dist -eq "None") { throw "The pages are up, but the account site's CloudFront wasn't found to refresh it" }
+        & aws cloudfront create-invalidation --distribution-id $dist --paths "/*" --profile $AwsProfile --output json | Out-Null
+        if ($LASTEXITCODE) { throw "The pages are up, but CloudFront couldn't be refreshed" }
+        Write-Host "Uploaded the pages"
+    }
+
     Step "brand" "the sign-in page's look" {
         & (Join-Path $here "brand-sign-in.ps1") -AwsProfile $AwsProfile -Region $Region -ExpectAccount $ExpectAccount
     }
@@ -208,6 +234,8 @@ try {
             @{ n = "Account site";  u = "https://account.rally-tracker.co.uk/";          ok = "RallyDash" },
             @{ n = "Its settings";  u = "https://account.rally-tracker.co.uk/config.js"; ok = "clientId" },
             @{ n = "Its script runs (sent as JavaScript)"; u = "https://account.rally-tracker.co.uk/app.js"; ok = "RDAuth"; type = "javascript" },
+            @{ n = "Analysis (trial)"; u = "https://account.rally-tracker.co.uk/analysis.html"; ok = "analysis-sums.js" },
+            @{ n = "Its script (sent as JavaScript)"; u = "https://account.rally-tracker.co.uk/analysis.js"; ok = "RDSums"; type = "javascript" },
             @{ n = "Sign-in page (answers)"; u = "https://auth.rally-tracker.co.uk/oauth2/userInfo"; any = $true },
             @{ n = "Marketing pages (the site's home)"; u = "https://rally-tracker.co.uk/"; ok = "data-signup" },
             @{ n = "How it works";  u = "https://rally-tracker.co.uk/how-it-works.html"; ok = "RallyDash" },

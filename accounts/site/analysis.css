@@ -1,0 +1,31 @@
+/* The analysis page (trial, 1.49.0): on top of style.css */
+main.wide { max-width: 1280px; }
+.file { display: inline-block; margin: 0; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--amber); background: var(--amber); color: var(--amber-ink); cursor: pointer; }
+#labB { background: #221a0c; color: var(--ink); }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.file:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.between { justify-content: space-between; min-height: 44px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tiles div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; color: var(--muted); font-size: .88rem; }
+.tiles b { display: block; font-size: 1.35rem; color: var(--ink); }
+.tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.tabs button.on { background: var(--amber); color: var(--amber-ink); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.split canvas { display: block; width: 100%; }
+#map { height: 480px; cursor: pointer; }
+#detail canvas { height: 170px; margin-bottom: 8px; }
+#detail h2 { margin: 14px 0 4px; }
+#detail h2:first-child { margin-top: 0; }
+.key { display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+.key i { display: inline-block; width: 22px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: 3px; }
+.scroll { max-height: 460px; overflow: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th { text-align: right; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+th button { all: unset; cursor: pointer; } th button:hover, th button.on { color: var(--amber); } th button:focus-visible { outline: 2px solid var(--amber); }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { text-align: right; } th:first-child, td:first-child { text-align: left; }
+tr.pick { cursor: pointer; } tr.pick:hover td { background: #1f180b; } tr.on td { background: #33270f; }
+td button { all: unset; cursor: pointer; color: var(--amber); font-weight: 700; } td button:focus-visible { outline: 2px solid var(--amber); }
+select { font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0e0b06; color: var(--ink); }
+.read { min-height: 1.5em; margin: 0 0 8px; font-size: .92rem; color: var(--ink); }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } #map { height: 300px; } main.wide { padding: 18px 12px 50px; } th, td { padding: 9px 6px; } }

@@ -265,6 +265,7 @@ returns zero or more findings:
 | 2.20.0 | android | A1 stage marks, A2 mounted column, tests (A3 is a device check). **Built** |
 | 1.47.0 | cloud | This spec brought up to date, and the "Coming soon" marketing pages. **Built** |
 | - | - | *Wait for a real drive recorded by the app* |
+| 1.49.0 | cloud | A trial page for the admin: bends, rough road and two runs compared, worked out in the browser from downloaded files. **Built.** Its sums (`accounts/site/analysis-sums.js`) are the start of C3 and the comparison |
 | next free | cloud | C1 pipeline, C2 stages, C3 metrics, C4 API (read-only), tests |
 | next free | cloud | C5 analysis page (single run) |
 | next free | cloud | C6 rules engine and C7 setup log |
