@@ -23,11 +23,12 @@ img{display:block;max-width:100%}
 .system svg{display:block;overflow:visible;width:100%;height:auto}.system .tall{display:none;max-width:420px;margin:0 auto}
 @media (max-width:759px){.system .wide{display:none}.system .tall{display:block}}
 </style>
+<link rel="stylesheet" href="/css/site.css?v=1">
 </head>
 <body>
 <div style="background: #0b0906; color: #f1e6cf; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
 
-<header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<header style="max-width: var(--page); margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
   <a href="/" style="font: 700 28px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em; color: #f1e6cf; text-decoration: none">Rally<span style="color: #ffb21a">Dash</span></a>
   <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; font-size: 15px; font-weight: 500">
     <a href="/" style="color: #d9cbb0; text-decoration: none">Features</a>
@@ -46,13 +47,13 @@ img{display:block;max-width:100%}
   </div>
 </header>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 40px">
+<section style="max-width: var(--page); margin: 0 auto; padding: 48px 32px 40px">
   <p style="margin: 0 0 14px; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #ffb21a">How it works</p>
   <h1 style="margin: 0; font: 700 68px/0.98 'Barlow Condensed', sans-serif; color: #fff4dc; max-width: 900px">From sign-up to the start line in an evening</h1>
   <p style="margin: 20px 0 0; font-size: 20px; color: #d9cbb0; max-width: 720px">No laptop in the car, no files to copy between machines. Everything is set up from your account and the tablets you already carry.</p>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+<section class="four" style="max-width: var(--page); margin: 0 auto; padding: 24px 32px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <div style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #ffb21a">1</div>
     <h2 style="margin: 10px 0 0; font: 700 26px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Add your car</h2>
@@ -75,7 +76,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 40px">
+<section style="max-width: var(--page); margin: 0 auto; padding: 24px 32px 40px">
   <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">The system</p>
   <h2 style="margin: 0 0 28px; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Everything in the car connects through the controller</h2>
   <div class="system">
@@ -121,7 +122,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 420px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Your account</p>
     <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Install from a link, no app store</h2>
@@ -129,7 +130,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
   <img src="/about/img/my-cars.png" alt="My cars on the account site: each car with its registration date, services and the controller's addresses for the dash and trip tablets" style="flex: 1 1 560px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #33270f">
   <div style="flex: 1 1 420px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">My cars</p>
@@ -138,22 +139,22 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px">
+<section style="max-width: var(--page); margin: 0 auto; padding: 40px 32px">
   <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">In the car</p>
   <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">A screen for each of the crew</h2>
   <p style="margin: 16px 0 28px; color: #d9cbb0; max-width: 760px">Put one tablet where the driver can see it and one in front of the co-driver. Both get everything from the controller over the car's Wi-Fi, so there's no wiring between them: they only need power.</p>
   <div style="display: flex; flex-wrap: wrap; gap: 32px">
   <figure style="flex: 1 1 460px; min-width: 0; margin: 0">
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-view-800.webp 800w, /about/img/rally-tablet-cabin-view-1600.webp 1600w" sizes="(min-width: 1240px) 580px, 95vw">
-      <img src="/about/img/rally-tablet-cabin-view-800.jpg" srcset="/about/img/rally-tablet-cabin-view-800.jpg 800w, /about/img/rally-tablet-cabin-view-1600.jpg 1600w" sizes="(min-width: 1240px) 580px, 95vw" width="1600" height="1200" loading="lazy" alt="Inside a rally car on a forest stage: the trip meter tablet on the co-driver's side and the dash tablet behind the steering wheel" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
+      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-view-800.webp 800w, /about/img/rally-tablet-cabin-view-1600.webp 1600w" sizes="(min-width: 1500px) 900px, (min-width: 1240px) 580px, 95vw">
+      <img src="/about/img/rally-tablet-cabin-view-800.jpg" srcset="/about/img/rally-tablet-cabin-view-800.jpg 800w, /about/img/rally-tablet-cabin-view-1600.jpg 1600w" sizes="(min-width: 1500px) 900px, (min-width: 1240px) 580px, 95vw" width="1600" height="1200" loading="lazy" alt="Inside a rally car on a forest stage: the trip meter tablet on the co-driver's side and the dash tablet behind the steering wheel" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
     </picture>
     <figcaption style="margin: 10px 0 0; font-size: 13px; color: #a8977a">On the stage.</figcaption>
   </figure>
   <figure style="flex: 1 1 460px; min-width: 0; margin: 0">
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-service-800.webp 800w, /about/img/rally-tablet-cabin-service-1600.webp 1600w" sizes="(min-width: 1240px) 580px, 95vw">
-      <img src="/about/img/rally-tablet-cabin-service-800.jpg" srcset="/about/img/rally-tablet-cabin-service-800.jpg 800w, /about/img/rally-tablet-cabin-service-1600.jpg 1600w" sizes="(min-width: 1240px) 580px, 95vw" width="1600" height="1200" loading="lazy" alt="The same car parked in the service area, engine idling, with both tablets still showing live figures" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
+      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-service-800.webp 800w, /about/img/rally-tablet-cabin-service-1600.webp 1600w" sizes="(min-width: 1500px) 900px, (min-width: 1240px) 580px, 95vw">
+      <img src="/about/img/rally-tablet-cabin-service-800.jpg" srcset="/about/img/rally-tablet-cabin-service-800.jpg 800w, /about/img/rally-tablet-cabin-service-1600.jpg 1600w" sizes="(min-width: 1500px) 900px, (min-width: 1240px) 580px, 95vw" width="1600" height="1200" loading="lazy" alt="The same car parked in the service area, engine idling, with both tablets still showing live figures" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
     </picture>
     <figcaption style="margin: 10px 0 0; font-size: 13px; color: #a8977a">In service, with the engine idling.</figcaption>
   </figure>
@@ -161,7 +162,7 @@ img{display:block;max-width:100%}
   <p style="margin: 10px 0 0; font-size: 13px; color: #a8977a">Use your own Android tablets; the mounts shown are an example.</p>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 420px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">The controller</p>
     <h2 style="margin: 0; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Bolted to the cage, out of the way</h2>
@@ -175,7 +176,7 @@ img{display:block;max-width:100%}
   <img src="/about/img/controller.png" alt="The controller phone's own screen: its setup code for a new controller, and status lights for ECU, GPS and Wi-Fi" style="flex: 0 1 260px; min-width: 0; width: 260px; margin: 0 auto; border-radius: 28px; border: 6px solid #241b0c">
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
   <figure style="flex: 1 1 560px; min-width: 0; margin: 0">
     <img src="/about/img/analysis-road.png?v=1" alt="A road roughness map: the stage line coloured from smooth to rough, with jumps marked by airtime and landing g. Made-up data" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
     <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">An illustration, drawn from made-up data.</figcaption>
@@ -189,9 +190,9 @@ img{display:block;max-width:100%}
 </section>
 
 <section style="background: #110d07; border-top: 1px solid #241b0c; border-bottom: 1px solid #241b0c; margin-top: 56px">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 32px">
+  <div style="max-width: var(--page); margin: 0 auto; padding: 72px 32px">
     <h2 style="margin: 0; font: 700 48px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Built for the stage</h2>
-    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 36px">
+    <div class="six" style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 36px">
       <div><h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #ffb21a">Private by design</h3><p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Only you see your car's tracking. Everything on the car's Wi-Fi is paired with an admin PIN and encrypted.</p></div>
       <div><h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #ffb21a">No signal, no problem</h3><p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">The dash and trip don't need the internet. Tracking and logs queue up and send when signal returns.</p></div>
       <div><h3 style="margin: 0; font: 600 24px/1.15 'Barlow Condensed', sans-serif; color: #ffb21a">Never off mid-stage</h3><p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">A lapsed service waits 7 days, and then only switches off once the car has stopped.</p></div>
@@ -202,7 +203,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px; text-align: center">
+<section style="max-width: var(--page); margin: 0 auto; padding: 88px 32px; text-align: center">
   <h2 style="margin: 0; font: 700 54px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Get your car on RallyDash</h2>
   <p style="margin: 16px auto 0; max-width: 560px; color: #d9cbb0; font-size: 19px">Your account is ready as soon as you have confirmed your email address.</p>
   <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px">
@@ -213,7 +214,7 @@ img{display:block;max-width:100%}
 </section>
 
 <footer style="border-top: 1px solid #241b0c">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
+  <div style="max-width: var(--page); margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
     <span>RallyDash</span>
     <a href="/map/" style="color: #a8977a">Live map</a>
     <a href="/analysis.html" style="color: #a8977a">Stage analysis</a>

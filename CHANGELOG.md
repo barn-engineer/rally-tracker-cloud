@@ -1,5 +1,15 @@
 # RallyDash Cloud: changelog
 
+## 1.51.5
+
+- **The marketing pages fit computer screens properly.** On a big monitor they were a narrow strip down the middle, with small text: now the
+  page is wider, and everything on it larger. On a small laptop, or in part of a screen, they fell into the phone's single column
+  with huge pictures: now the words and pictures stay side by side. Phones see what they did before.
+- On How it works, the boxes always fill their rows.
+- The rules are in one new file, `tracker/app/css/site.css`, used by the home page, How it works, Analysis and Contact.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.51.4
 
 - **The steering wheel is no longer cut off** where it shows through the seat's belt slot, in the picture of the controller on the roll cage.

@@ -20,18 +20,19 @@ a{color:#ffb21a}a:hover{color:#ffd27a}
 img{display:block;max-width:100%}
 @media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
 /* 1.51.0: the pictures in the car, all one size: side by side, or one under another on a phone */
-.incar{max-width:1240px;margin:0 auto;padding:64px 32px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.incar{max-width:var(--page);margin:0 auto;padding:64px 32px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
 .incar figure{margin:0;min-width:0}
 .incar img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:1px solid #33270f}
 .incar figcaption,.incar p{margin:10px 0 0;font-size:13px;color:#a8977a}
 .incar p{grid-column:1/-1;margin:0}
 @media (max-width:759px){.incar{grid-template-columns:minmax(0,1fr);padding-top:40px;gap:24px}}
 </style>
+<link rel="stylesheet" href="/css/site.css?v=1">
 </head>
 <body>
 <div style="background: #0b0906; color: #f1e6cf; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.55">
 
-<header style="max-width: 1240px; margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<header style="max-width: var(--page); margin: 0 auto; padding: 22px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
   <div style="font: 700 28px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em">Rally<span style="color: #ffb21a">Dash</span></div>
   <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 24px; margin-left: auto; font-size: 15px; font-weight: 500">
     <a href="#features" style="color: #d9cbb0; text-decoration: none">Features</a>
@@ -50,7 +51,7 @@ img{display:block;max-width:100%}
   </div>
 </header>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row hero" style="max-width: var(--page); margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 420px; min-width: 0">
     <p style="margin: 0 0 14px; font: 600 15px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #ffb21a">For motorsport crews</p>
     <h1 style="margin: 0; font: 700 76px/0.95 'Barlow Condensed', sans-serif; letter-spacing: -.01em; color: #fff4dc">Your car's data, on the stage and off it</h1>
@@ -71,7 +72,7 @@ img{display:block;max-width:100%}
 </section>
 
 <section style="border-top: 1px solid #241b0c; border-bottom: 1px solid #241b0c; background: #110d07">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 28px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 32px">
+  <div style="max-width: var(--page); margin: 0 auto; padding: 28px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 32px">
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Any Android phone</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">No custom box: a rugged phone is the controller.</div></div>
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Speeduino or OBD-II</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Bluetooth or USB, with stock dashboards for both.</div></div>
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Works without signal</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Dash and trip run on the car's own Wi-Fi; uploads catch up later.</div></div>
@@ -81,29 +82,29 @@ img{display:block;max-width:100%}
 <section id="features" class="incar">
   <figure>
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-driver-view-800.webp 800w, /about/img/rally-tablet-driver-view-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
-      <img src="/about/img/rally-tablet-driver-view-800.jpg" srcset="/about/img/rally-tablet-driver-view-800.jpg 800w, /about/img/rally-tablet-driver-view-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="The driver's view through the steering wheel: the RallyDash dash showing 6165 rpm, 60 mph and eight gauges">
+      <source type="image/webp" srcset="/about/img/rally-tablet-driver-view-800.webp 800w, /about/img/rally-tablet-driver-view-1600.webp 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-tablet-driver-view-800.jpg" srcset="/about/img/rally-tablet-driver-view-800.jpg 800w, /about/img/rally-tablet-driver-view-1600.jpg 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="The driver's view through the steering wheel: the RallyDash dash showing 6165 rpm, 60 mph and eight gauges">
     </picture>
     <figcaption>The driver's dash: rpm, speed and eight gauges of your choice.</figcaption>
   </figure>
   <figure>
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-service-800.webp 800w, /about/img/rally-tablet-cabin-service-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
-      <img src="/about/img/rally-tablet-cabin-service-800.jpg" srcset="/about/img/rally-tablet-cabin-service-800.jpg 800w, /about/img/rally-tablet-cabin-service-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="Inside a rally car in the service area: the trip meter tablet in front of the co-driver and the dash tablet behind the steering wheel">
+      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-service-800.webp 800w, /about/img/rally-tablet-cabin-service-1600.webp 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-tablet-cabin-service-800.jpg" srcset="/about/img/rally-tablet-cabin-service-800.jpg 800w, /about/img/rally-tablet-cabin-service-1600.jpg 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="Inside a rally car in the service area: the trip meter tablet in front of the co-driver and the dash tablet behind the steering wheel">
     </picture>
     <figcaption>The co-driver's trip meter, with the driver's dash beyond it.</figcaption>
   </figure>
   <figure>
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-controller-cage-800.webp 800w, /about/img/rally-controller-cage-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
-      <img src="/about/img/rally-controller-cage-800.jpg" srcset="/about/img/rally-controller-cage-800.jpg 800w, /about/img/rally-controller-cage-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="A rugged phone running the RallyDash controller, clamped to a tube of a rally car's roll cage">
+      <source type="image/webp" srcset="/about/img/rally-controller-cage-800.webp 800w, /about/img/rally-controller-cage-1600.webp 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-controller-cage-800.jpg" srcset="/about/img/rally-controller-cage-800.jpg 800w, /about/img/rally-controller-cage-1600.jpg 1600w" sizes="(min-width: 1500px) 600px, (min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="A rugged phone running the RallyDash controller, clamped to a tube of a rally car's roll cage">
     </picture>
     <figcaption>The controller: a rugged phone on the roll cage (an illustration).</figcaption>
   </figure>
   <p>Use your own Android phone and tablets; the mounts shown are examples.</p>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 380px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Dashboard</p>
     <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Readable at a glance, at speed</h3>
@@ -117,7 +118,7 @@ img{display:block;max-width:100%}
   <img src="/about/img/design.png" alt="The dashboard designer: a live preview of the dash beside the list of gauges, each with warn and alarm limits" style="flex: 1 1 600px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #33270f">
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
   <img src="/about/img/trip.png" alt="The trip meter: intermediate distance, stage timer, zero and plus or minus ten metre buttons, arm, start and finish" style="flex: 1 1 600px; min-width: 0; width: 100%; border-radius: 14px; border: 1px solid #33270f">
   <div style="flex: 1 1 380px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Trip meter</p>
@@ -131,7 +132,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 380px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Tracking and Rally control</p>
     <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">The team sees the car, live</h3>
@@ -150,7 +151,7 @@ img{display:block;max-width:100%}
 
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap-reverse; gap: 48px; align-items: center">
   <figure style="flex: 1 1 600px; min-width: 0; margin: 0">
     <img src="/about/img/two-cars-night.jpg?v=1" alt="Cars 51 and 57 at 02:16 on a night rally: two glowing routes, each car with its trail and speed, and a strip showing where both are along the route" style="width: 100%; border-radius: 14px; border: 1px solid #33270f">
     <figcaption style="margin-top: 10px; font-size: 13px; color: #a8977a">Every car on the route at 02:16, from real tracking data (an illustration).</figcaption>
@@ -167,7 +168,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<section class="row" style="max-width: var(--page); margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
   <div style="flex: 1 1 380px; min-width: 0">
     <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">Stage analysis &middot; Coming soon</p>
     <h3 style="margin: 0; font: 700 40px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Know where the time went</h3>
@@ -185,7 +186,7 @@ img{display:block;max-width:100%}
   </figure>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<section style="max-width: var(--page); margin: 0 auto; padding: 40px 32px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">In-car video</h3>
     <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">A second phone with a USB camera streams and records the car's view, with speed, rpm and g-forces drawn on the picture. Controlled from the dash.</p>
@@ -200,7 +201,7 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section style="max-width: 1240px; margin: 0 auto; padding: 88px 32px; text-align: center">
+<section style="max-width: var(--page); margin: 0 auto; padding: 88px 32px; text-align: center">
   <h2 style="margin: 0; font: 700 56px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Ready for the next event?</h2>
   <p style="margin: 16px auto 0; max-width: 560px; color: #d9cbb0; font-size: 19px">Create an account, add your car and choose its services. The controller installs from a link on your phone.</p>
   <div class="acts" style="justify-content: center; margin-top: 28px">
@@ -211,7 +212,7 @@ img{display:block;max-width:100%}
 </section>
 
 <footer style="border-top: 1px solid #241b0c">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
+  <div style="max-width: var(--page); margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #a8977a">
     <span>RallyDash</span>
     <a href="/map/" style="color: #a8977a">Live map</a>
     <a href="/how-it-works.html" style="color: #a8977a">How it works</a>

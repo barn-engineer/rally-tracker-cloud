@@ -1,0 +1,23 @@
+/* 1.51.5: how the marketing pages fit the window. The phone layout is in each page; this is for computers. */
+:root{--page:1240px}
+
+/* A small laptop, a tablet on its side or part of a screen: words and pictures stay side by side. They used to fall
+   into the phone's single column at anything under about 1250px, with pictures as wide as the window. */
+@media (min-width:860px){.row{flex-wrap:nowrap !important}}
+@media (min-width:860px) and (max-width:1249px){
+  .row{gap:36px !important}
+  .row h1{font-size:clamp(48px,5.6vw,68px) !important}
+  .row h2{font-size:clamp(34px,3.7vw,44px) !important}
+  .hero p{font-size:17px !important}
+}
+
+/* Four boxes, and six: always full rows, never one box left on its own */
+@media (min-width:600px){.four{grid-template-columns:1fr 1fr !important}}
+@media (min-width:860px){.six{grid-template-columns:repeat(3,1fr) !important}}
+@media (min-width:1100px){.four{grid-template-columns:repeat(4,1fr) !important}}
+
+/* A big monitor: a wider page, and everything on it a little larger, in place of a narrow strip down the middle. */
+@media (min-width:1500px){:root{--page:1320px}body{zoom:1.05}}
+@media (min-width:1800px){:root{--page:1420px}body{zoom:1.13}}
+@media (min-width:2300px){:root{--page:1460px}body{zoom:1.38}}
+@media (min-width:3200px){:root{--page:1500px}body{zoom:1.9}}
