@@ -1,5 +1,12 @@
 # RallyDash Cloud: changelog
 
+## 1.51.1
+
+- **The picture of the controller on the roll cage now shows the owner's own car**: a real photo of its cage, seat and harnesses, with
+  only the phone, its clamp and its cable drawn in. The makers' names and some marks on the paint are taken out. It still says that it's an illustration.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.51.0
 
 **The marketing pages, tidied.**
