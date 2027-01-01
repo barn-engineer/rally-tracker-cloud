@@ -1,5 +1,12 @@
 # RallyDash Cloud: changelog
 
+## 1.51.2
+
+- **The picture of the controller on the roll cage is tidier**: the dust and dirt are gone, the harnesses are one even red, and a
+  service area shows through the windows, to go with the picture beside it.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.51.1
 
 - **The picture of the controller on the roll cage now shows the owner's own car**: a real photo of its cage, seat and harnesses, with
