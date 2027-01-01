@@ -18,6 +18,8 @@ main.wide { max-width: 1280px; }
 #detail h2:first-child { margin-top: 0; }
 .key { display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
 .key i { display: inline-block; width: 22px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: 3px; }
+.spot { margin: 8px 0 0; font-size: .92rem; }
+.spot a { display: inline-block; padding: 8px 0; font-weight: 700; }
 .scroll { max-height: 460px; overflow: auto; border-top: 1px solid var(--line); }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
 th { text-align: right; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }

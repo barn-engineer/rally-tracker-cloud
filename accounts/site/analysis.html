@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex">
 <title>Analysis (trial) - RallyDash</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="analysis.css?v=1">
+<link rel="stylesheet" href="analysis.css?v=2">
 <script src="config.js"></script>
 <script src="rdauth.js"></script>
 <script src="analysis-sums.js?v=1" defer></script>
-<script src="analysis.js?v=1" defer></script>
+<script src="analysis.js?v=2" defer></script>
 </head>
 <body>
 <header class="top"><a class="brand" href="/#admin">RallyDash <span>analysis, trial</span></a><nav><a href="/#admin">Admin</a></nav></header>
@@ -35,6 +35,7 @@
       <div class="card">
         <div class="row between"><b id="mapTitle"></b><button type="button" id="whole" hidden>Whole route</button></div>
         <canvas id="map" aria-label="The route. Choose a place on it, or in the list"></canvas>
+        <p class="spot" id="spot" role="status"></p>
         <p class="key" id="key"></p>
       </div>
       <div class="card" id="side">

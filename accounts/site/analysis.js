@@ -9,7 +9,7 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const mph = v => (v * S.MPH).toFixed(0), g = v => v.toFixed(2) + ' g', clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const miles = m => (m / 1609.344).toFixed(2), secs = s => (s >= .05 ? '+' : s <= -.05 ? '−' : '') + Math.abs(s).toFixed(1) + ' s';
 const ONE = '#338ced', TWO = '#e76624', PLAIN = '#6d6048', INK = '#f1e6cf', MUTED = '#a8977a', RAMP = ['#1757ac', '#257de0', '#519ced', '#84b9f3', '#cce3fd'];
-let A = null, B = null, TAB = 'bends', PICK = null, SORT = 'no', LEAST = .2, CMP = null, PART = 0, HITS = [];
+let A = null, B = null, TAB = 'bends', PICK = null, SORT = 'no', LEAST = .2, CMP = null, PART = 0, HITS = [], SPOT = null, VIEW = null;
 
 async function start() {
   const signedIn = await RDAuth.init({domain: CFG.authDomain, clientId: CFG.clientId, redirect: location.origin + '/', key: 'rd_account'});
@@ -74,7 +74,7 @@ function show() {
   if (A.again) notes.push('The phone had the car\'s forward direction wrong for part of this run, so braking and cornering have been worked out again.');
   $('notes').textContent = notes.join(' ');
   document.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('detail').textContent = $('list').textContent = $('key').textContent = ''; $('whole').hidden = PICK == null; HITS = [];
+  $('detail').textContent = $('list').textContent = $('key').textContent = ''; $('whole').hidden = PICK == null; HITS = []; SPOT = null;
   if (TAB === 'bends') showBends(bs); else if (TAB === 'rough') showRough(); else showCompare();
 }
 const key = (colour, text) => { const s = el('span'), i = el('i'); i.style.background = colour; s.append(i, text); $('key').append(s); };
@@ -181,6 +181,9 @@ function drawMap(lines, dots, near) {
     }
     x.stroke();
   }
+  VIEW = {r: r0, X: PX, Y: PY, near, closer: part => drawMap(lines, dots, part)};
+  // what was chosen in the list is the marked place, until somewhere else on the route is
+  if (SPOT == null && near) { const d = dots.find(q => q.id === PICK); SPOT = d ? d.i : Math.round((near[0] + near[1]) / 2); }
   HITS = dots.map(d => ({x: PX(r0.lon[d.i]), y: PY(r0.lat[d.i]), id: d.id}));
   const said = [];
   dots.forEach((d, j) => {
@@ -189,10 +192,31 @@ function drawMap(lines, dots, near) {
     if (!d.text || !on && said.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 26)) return;
     said.push(p); x.fillStyle = INK; x.fillText(d.text, Math.min(w - 20, p.x + 10), Math.max(14, p.y - 8));
   });
+  if (SPOT != null) { x.beginPath(); x.arc(PX(r0.lon[SPOT]), PY(r0.lat[SPOT]), 12, 0, 7); x.lineWidth = 3; x.strokeStyle = '#ffb21a'; x.stroke(); }
+  showSpot(r0);
+}
+/** The marked place in words, and a link to it. Google is told of that one place only when the link is pressed, and nothing before. */
+function showSpot(r) {
+  const p = $('spot'); p.textContent = '';
+  if (SPOT == null) { p.textContent = 'Press anywhere on the route to open that place in Google Maps.'; return; }
+  const a = el('a', 'Open in Google Maps');
+  a.href = 'https://www.google.com/maps/search/?api=1&query=' + r.lat[SPOT].toFixed(6) + '%2C' + r.lon[SPOT].toFixed(6); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  p.append((PICK == null ? 'Press the route again to move the mark. ' : '') + miles(r.d[SPOT]) + ' miles in, at ' + clock(r.t[SPOT]) + (r.v[SPOT] === r.v[SPOT] ? ', ' + mph(r.v[SPOT]) + ' mph' : '') + '. ', a);
 }
 $('map').onclick = e => {
   const b = $('map').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, near = HITS.map(q => ({id: q.id, d: Math.hypot(q.x - x, q.y - y)})).sort((p, q) => p.d - q.d)[0];
-  if (near && near.d < 30) { PICK = near.id; show(); }
+  if (near && near.d < 14) { PICK = near.id; show(); return; }
+  if (!VIEW) return;
+  let best = -1, off = 40;
+  for (let i = 0; i < VIEW.r.n; i++) { const d = Math.hypot(VIEW.X(VIEW.r.lon[i]) - x, VIEW.Y(VIEW.r.lat[i]) - y); if (d < off) { off = d; best = i; } }
+  if (best < 0) return;
+  SPOT = best;
+  if (VIEW.near) { AGAIN(); return; }
+  // on the whole route a fingertip covers hundreds of metres: go closer (300 m each way), where a second press is exact
+  const r = VIEW.r; let from = best, to = best;
+  while (from > 0 && r.d[best] - r.d[from] < 300) from--;
+  while (to < r.n - 1 && r.d[to] - r.d[best] < 300) to++;
+  $('whole').hidden = false; VIEW.closer([from, to]);
 };
 /** A graph against metres of road. band: the part to shade. Pointing at it (or touching) reads it out. */
 function chart(name, about, xs, series, band, zero, least) {

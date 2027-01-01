@@ -1,5 +1,16 @@
 # RallyDash Cloud: changelog
 
+## 1.50.0
+
+**Open a place on a run in Google Maps** (the trial analysis page).
+
+- Press anywhere on the route: the page marks it, says how far in it was, when and how fast, and gives a link, **Open in Google Maps**.
+- On the whole route the first press goes closer, so that a second one can pick the exact spot. **Whole route** goes back.
+- Choosing a bend or a rough stretch marks it and gives the link too.
+- Google is told of that one place, and only when you press the link. Nothing else about the run leaves your device.
+
+Deploy: `deploy.ps1 -Steps pages,check`. No change to the apps is needed.
+
 ## 1.49.0
 
 **A trial of run analysis, for the admin.** On the account site: Admin, then **Analysis (trial)**. It works on a phone too.
