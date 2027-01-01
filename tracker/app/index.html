@@ -19,6 +19,13 @@ a{color:#ffb21a}a:hover{color:#ffd27a}
 .big{min-height:52px;padding:0 26px;font-size:17px;border-radius:10px}
 img{display:block;max-width:100%}
 @media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
+/* 1.51.0: the pictures in the car, all one size: side by side, or one under another on a phone */
+.incar{max-width:1240px;margin:0 auto;padding:64px 32px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.incar figure{margin:0;min-width:0}
+.incar img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:1px solid #33270f}
+.incar figcaption,.incar p{margin:10px 0 0;font-size:13px;color:#a8977a}
+.incar p{grid-column:1/-1;margin:0}
+@media (max-width:759px){.incar{grid-template-columns:minmax(0,1fr);padding-top:40px;gap:24px}}
 </style>
 </head>
 <body>
@@ -30,7 +37,6 @@ img{display:block;max-width:100%}
     <a href="#features" style="color: #d9cbb0; text-decoration: none">Features</a>
     <a href="/how-it-works.html" style="color: #d9cbb0; text-decoration: none">How it works</a>
     <a href="/analysis.html" style="color: #d9cbb0; text-decoration: none">Analysis</a>
-    <a href="#pricing" style="color: #d9cbb0; text-decoration: none">Pricing</a>
     <a href="/contact.html" style="color: #d9cbb0; text-decoration: none">Contact</a>
   </nav>
   <div class="acts" data-out>
@@ -69,30 +75,32 @@ img{display:block;max-width:100%}
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Any Android phone</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">No custom box: a rugged phone is the controller.</div></div>
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Speeduino or OBD-II</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Bluetooth or USB, with stock dashboards for both.</div></div>
     <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Works without signal</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Dash and trip run on the car's own Wi-Fi; uploads catch up later.</div></div>
-    <div><div style="font: 600 22px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a">Pay per car, per month</div><div style="font-size: 15px; color: #a8977a; margin-top: 4px">Choose only the services you use. Cancel any time.</div></div>
   </div>
 </section>
 
-<section id="features" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 24px">
-  <h2 style="margin: 0; font: 700 52px/1 'Barlow Condensed', sans-serif; color: #fff4dc">One controller, the whole crew</h2>
-  <p style="margin: 14px 0 0; max-width: 680px; color: #d9cbb0; font-size: 19px">An Android controller phone sits out of sight on the cage. The tablets in front of the crew show its pages over the car's Wi-Fi, paired so nothing else can see them.</p>
-</section>
-
-<section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 32px">
-  <figure style="flex: 1 1 460px; min-width: 0; margin: 0">
+<section id="features" class="incar">
+  <figure>
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-driver-view-800.webp 800w, /about/img/rally-tablet-driver-view-1600.webp 1600w" sizes="(min-width: 1240px) 580px, 95vw">
-      <img src="/about/img/rally-tablet-driver-view-800.jpg" srcset="/about/img/rally-tablet-driver-view-800.jpg 800w, /about/img/rally-tablet-driver-view-1600.jpg 1600w" sizes="(min-width: 1240px) 580px, 95vw" width="1600" height="1200" loading="lazy" alt="The driver's view through the steering wheel: the RallyDash dash showing 6165 rpm, 60 mph and eight gauges" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
+      <source type="image/webp" srcset="/about/img/rally-tablet-driver-view-800.webp 800w, /about/img/rally-tablet-driver-view-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-tablet-driver-view-800.jpg" srcset="/about/img/rally-tablet-driver-view-800.jpg 800w, /about/img/rally-tablet-driver-view-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="The driver's view through the steering wheel: the RallyDash dash showing 6165 rpm, 60 mph and eight gauges">
     </picture>
-    <figcaption style="margin: 10px 0 0; font-size: 13px; color: #a8977a">From the driver's seat: rpm, speed and eight gauges of your choice.</figcaption>
+    <figcaption>The driver's dash: rpm, speed and eight gauges of your choice.</figcaption>
   </figure>
-  <figure style="flex: 1 1 460px; min-width: 0; margin: 0">
+  <figure>
     <picture>
-      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-close-1632.webp 1632w" sizes="(min-width: 1240px) 580px, 95vw">
-      <img src="/about/img/rally-tablet-cabin-close-1632.jpg" srcset="/about/img/rally-tablet-cabin-close-1632.jpg 1632w" sizes="(min-width: 1240px) 580px, 95vw" width="1632" height="918" loading="lazy" alt="A close view of the two tablets on a rally car's dashboard: the trip meter's distance and stage timer, and the driver's dash beyond it" style="width: 100%; height: auto; border-radius: 14px; border: 1px solid #33270f">
+      <source type="image/webp" srcset="/about/img/rally-tablet-cabin-service-800.webp 800w, /about/img/rally-tablet-cabin-service-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-tablet-cabin-service-800.jpg" srcset="/about/img/rally-tablet-cabin-service-800.jpg 800w, /about/img/rally-tablet-cabin-service-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="Inside a rally car in the service area: the trip meter tablet in front of the co-driver and the dash tablet behind the steering wheel">
     </picture>
-    <figcaption style="margin: 10px 0 0; font-size: 13px; color: #a8977a">From the co-driver's seat: distance, stage timer and one large Zero button.</figcaption>
+    <figcaption>The co-driver's trip meter, with the driver's dash beyond it.</figcaption>
   </figure>
+  <figure>
+    <picture>
+      <source type="image/webp" srcset="/about/img/rally-controller-cage-800.webp 800w, /about/img/rally-controller-cage-1600.webp 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw">
+      <img src="/about/img/rally-controller-cage-800.jpg" srcset="/about/img/rally-controller-cage-800.jpg 800w, /about/img/rally-controller-cage-1600.jpg 1600w" sizes="(min-width: 1240px) 380px, (min-width: 760px) 31vw, 95vw" width="1600" height="1200" loading="lazy" alt="A rugged phone running the RallyDash controller, clamped to a tube of a rally car's roll cage">
+    </picture>
+    <figcaption>The controller: a rugged phone on the roll cage (an illustration).</figcaption>
+  </figure>
+  <p>Use your own Android phone and tablets; the mounts shown are examples.</p>
 </section>
 
 <section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
@@ -189,22 +197,6 @@ img{display:block;max-width:100%}
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <h3 style="margin: 0; font: 700 28px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Motion sensing</h3>
     <p style="margin: 10px 0 0; color: #d9cbb0; font-size: 16px">Braking, cornering, jumps, spins and impacts from the phone's sensors, calibrated by itself as you drive.</p>
-  </div>
-</section>
-
-<section id="pricing" style="background: #110d07; border-top: 1px solid #241b0c">
-  <div style="max-width: 1240px; margin: 0 auto; padding: 80px 32px">
-    <h2 style="margin: 0; font: 700 52px/1 'Barlow Condensed', sans-serif; color: #fff4dc">Pay only for what the car uses</h2>
-    <p style="margin: 14px 0 32px; max-width: 680px; color: #d9cbb0; font-size: 19px">Services are per car, paid monthly. The controller app is free. Miss a payment and everything keeps working for 7 days, and a service never switches off while the car is moving.</p>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px">
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Dashboard</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£4<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Trip meter</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£3<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Pacenotes</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£4<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">with Trip meter</div></div>
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Camera</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£3<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">with Tracking</div></div>
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Tracking</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£5<span style="font-size: 16px; color: #a8977a"> / month</span></div></div>
-      <div style="background: #17120a; border: 1px solid #2a2010; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Data logging</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£2<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">with Tracking</div></div>
-      <div style="background: #17120a; border: 1px solid #5a4416; border-radius: 12px; padding: 18px"><div style="font-weight: 600">Rally control</div><div style="font: 700 34px/1.1 'Barlow Condensed', sans-serif; color: #ffb21a; margin-top: 6px">£15<span style="font-size: 16px; color: #a8977a"> / month</span></div><div style="font-size: 13px; color: #a8977a; margin-top: 4px">Per account, not per car</div></div>
-    </div>
   </div>
 </section>
 

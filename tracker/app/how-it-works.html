@@ -19,6 +19,9 @@ a{color:#ffb21a}a:hover{color:#ffd27a}
 .big{min-height:52px;padding:0 26px;font-size:17px;border-radius:10px}
 img{display:block;max-width:100%}
 @media (max-width:600px){h1{font-size:50px !important}h2{font-size:38px !important}h3{font-size:30px !important}}
+/* 1.51.0: how the parts connect: drawn across the page, or down it on a phone, so the words stay readable */
+.system svg{display:block;overflow:visible;width:100%;height:auto}.system .tall{display:none;max-width:420px;margin:0 auto}
+@media (max-width:759px){.system .wide{display:none}.system .tall{display:block}}
 </style>
 </head>
 <body>
@@ -53,12 +56,12 @@ img{display:block;max-width:100%}
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <div style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #ffb21a">1</div>
     <h2 style="margin: 10px 0 0; font: 700 26px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Add your car</h2>
-    <p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Create an account, add the car and choose its services. Pay monthly; cancel any time.</p>
+    <p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Create an account, add the car and choose its services.</p>
   </div>
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <div style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #ffb21a">2</div>
     <h2 style="margin: 10px 0 0; font: 700 26px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Install the controller</h2>
-    <p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Open the car's set-up link on its phone: scan the QR code, or email yourself the link. The app is free.</p>
+    <p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Open the car's set-up link on its phone: scan the QR code, or email yourself the link.</p>
   </div>
   <div style="background: #120e08; border: 1px solid #2a2010; border-radius: 14px; padding: 24px">
     <div style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #ffb21a">3</div>
@@ -69,6 +72,52 @@ img{display:block;max-width:100%}
     <div style="font: 700 44px/1 'Barlow Condensed', sans-serif; color: #ffb21a">4</div>
     <h2 style="margin: 10px 0 0; font: 700 26px/1.1 'Barlow Condensed', sans-serif; color: #fff4dc">Pair the tablets</h2>
     <p style="margin: 8px 0 0; color: #d9cbb0; font-size: 16px">Dash and trip tablets find the controller on the car's Wi-Fi, get their apps from it and finish the setup.</p>
+  </div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 40px">
+  <p style="margin: 0 0 8px; font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffb21a">The system</p>
+  <h2 style="margin: 0 0 28px; font: 700 42px/1.05 'Barlow Condensed', sans-serif; color: #fff4dc">Everything in the car connects through the controller</h2>
+  <div class="system">
+<svg class="wide" viewBox="0 0 1176 540" role="img" aria-label="How the parts connect. The controller phone is in the middle. Engine data and an optional roof GPS come to it by Bluetooth or USB cable. The dash tablet, the trip tablet and an optional camera phone connect to it over the car's Wi-Fi. It reaches the website by mobile internet.">
+<defs><marker id="dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8977a"/></marker></defs>
+<path d="M588 116V200" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)" marker-start="url(#dw)"/>
+<text x="604" y="164" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">mobile internet</text>
+<path d="M292 266H440" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)"/>
+<path d="M292 430H366V344H440" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)"/>
+<path d="M736 226H810V150H884" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)" marker-start="url(#dw)"/>
+<path d="M736 288H884" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)" marker-start="url(#dw)"/>
+<path d="M736 350H810V426H884" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dw)" marker-start="url(#dw)"/>
+<rect x="440" y="16" width="296" height="98" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="588" y="62" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Website</text><text x="588" y="88" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">map, account, logs</text>
+<rect x="438" y="202" width="300" height="172" rx="14" fill="#2a1f0a" stroke="#ffb21a" stroke-width="3"/><text x="588" y="274" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#ffb21a">Controller phone</text><text x="588" y="300" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">GPS, motion sensors, logs,</text><text x="588" y="323" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">serves the screens</text>
+<rect x="0" y="212" width="292" height="108" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="146" y="263" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Engine data</text><text x="146" y="289" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">Speeduino or OBD-II</text>
+<rect x="0" y="376" width="292" height="108" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="146" y="427" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Roof GPS</text><text x="146" y="453" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">optional</text>
+<rect x="884" y="96" width="292" height="108" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="1030" y="147" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Dash tablet</text><text x="1030" y="173" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">driver</text>
+<rect x="884" y="234" width="292" height="108" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="1030" y="285" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Trip tablet</text><text x="1030" y="311" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">co-driver, remote buttons</text>
+<rect x="884" y="372" width="292" height="108" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="1030" y="423" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Camera phone</text><text x="1030" y="449" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">optional, USB webcam</text>
+<text x="146" y="520" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">Bluetooth or USB cable</text>
+<text x="1030" y="520" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">the car's Wi-Fi</text>
+</svg>
+<svg class="tall" viewBox="0 0 360 748" role="img" aria-label="How the parts connect. The controller phone is in the middle. Engine data and an optional roof GPS come to it by Bluetooth or USB cable. The dash tablet, the trip tablet and an optional camera phone connect to it over the car's Wi-Fi. It reaches the website by mobile internet.">
+<defs><marker id="dt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8977a"/></marker></defs>
+<rect x="2" y="2" width="170" height="92" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="87" y="35" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Engine data</text><text x="87" y="60" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">Speeduino</text><text x="87" y="82" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">or OBD-II</text>
+<rect x="188" y="2" width="170" height="92" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="273" y="45" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Roof GPS</text><text x="273" y="71" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">optional</text>
+<path d="M87 94V176" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)"/>
+<path d="M273 94V176" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)"/>
+<text x="180" y="142" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">Bluetooth or USB</text>
+<rect x="40" y="178" width="280" height="140" rx="14" fill="#2a1f0a" stroke="#ffb21a" stroke-width="3"/><text x="180" y="234" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#ffb21a">Controller phone</text><text x="180" y="260" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">GPS, motion sensors, logs,</text><text x="180" y="283" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">serves the screens</text>
+<path d="M300 320V382" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)" marker-start="url(#dt)"/>
+<text x="288" y="358" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">mobile internet</text>
+<rect x="150" y="384" width="208" height="84" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="254" y="423" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Website</text><text x="254" y="449" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">map, account, logs</text>
+<path d="M70 320V709" fill="none" stroke="#a8977a" stroke-width="2" marker-start="url(#dt)"/>
+<text x="84" y="500" text-anchor="start" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#a8977a">the car's Wi-Fi</text>
+<path d="M70 548H108" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)"/>
+<rect x="108" y="512" width="250" height="70" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="233" y="544" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Dash tablet</text><text x="233" y="570" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">driver</text>
+<path d="M70 628H108" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)"/>
+<rect x="108" y="592" width="250" height="70" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="233" y="624" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Trip tablet</text><text x="233" y="650" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">co-driver, remote buttons</text>
+<path d="M70 708H108" fill="none" stroke="#a8977a" stroke-width="2" marker-end="url(#dt)"/>
+<rect x="108" y="672" width="250" height="70" rx="14" fill="#120e08" stroke="#4a3a1a" stroke-width="2"/><text x="233" y="704" text-anchor="middle" font-family="'Barlow Condensed', sans-serif" font-size="26" font-weight="700" fill="#fff4dc">Camera phone</text><text x="233" y="730" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="400" fill="#d9cbb0">optional, USB webcam</text>
+</svg>
   </div>
 </section>
 

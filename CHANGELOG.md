@@ -1,5 +1,19 @@
 # RallyDash Cloud: changelog
 
+## 1.51.0
+
+**The marketing pages, tidied.**
+
+- **Three pictures in the car, all one size**, on the home page: the driver's dash, both tablets in the service area (in place
+  of the close-up), and a new one of **the controller on the roll cage**. That one is drawn on a computer, and says so.
+  The heading and words above them ("One controller, the whole crew") are gone.
+- **How it works shows how the parts connect**: the diagram from the user guide, in the site's own colours. It's drawn
+  differently on a phone, so that the words can be read.
+- **No prices on the marketing pages.** The prices, the link to them and the words about paying are gone from the home page, How it
+  works and Stage analysis. The account site still shows them, as that's where services are chosen.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.50.1
 
 - **The home page no longer has the wide picture of the rally car's cockpit**, under the heading. The other pictures stay, and
