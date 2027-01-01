@@ -1,5 +1,12 @@
 # RallyDash Cloud: changelog
 
+## 1.50.1
+
+- **The home page no longer has the wide picture of the rally car's cockpit**, under the heading. The other pictures stay, and
+  the picture's files are kept in case it's wanted again.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.50.0
 
 **Open a place on a run in Google Maps** (the trial analysis page).
