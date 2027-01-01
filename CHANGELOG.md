@@ -1,5 +1,11 @@
 # RallyDash Cloud: changelog
 
+## 1.51.4
+
+- **The steering wheel is no longer cut off** where it shows through the seat's belt slot, in the picture of the controller on the roll cage.
+
+Deploy: `deploy.ps1 -Steps tracker,check`. No change to the apps is needed.
+
 ## 1.51.3
 
 - **The picture of the controller on the roll cage has the same service area outside as the cockpit picture beside it**, in place of a
